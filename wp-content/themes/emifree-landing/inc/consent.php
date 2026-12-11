@@ -65,7 +65,9 @@ if ( ! function_exists( 'emifree_enqueue_silktide_consent' ) ) :
 
 		$config      = ( 'de' === $lang )
 			? emifree_silktide_config_de( $tawk_id )
-			: emifree_silktide_config_en( $tawk_id );
+			: ( 'es' === $lang
+				? emifree_silktide_config_es( $tawk_id )
+				: emifree_silktide_config_en( $tawk_id ) );
 		$config_json = wp_json_encode( $config, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE );
 
 		?>
@@ -197,6 +199,67 @@ if ( ! function_exists( 'emifree_silktide_config_en' ) ) :
 					'saveButtonAccessibleLabel'   => 'Save your cookie preferences',
 					'creditLinkText'              => 'Get this banner for free',
 					'creditLinkAccessibleLabel'   => 'Get this banner for free',
+				),
+			),
+		);
+	}
+endif;
+
+if ( ! function_exists( 'emifree_silktide_config_es' ) ) :
+	/**
+	 * Spanish consent banner.
+	 *
+	 * Same structure as the EN/DE configs — only the wording differs.
+	 * The consent text has to be in the visitor's own language: the
+	 * German banner on the Spanish tree would not be a valid consent
+	 * notice for a Spanish-speaking visitor (GDPR Art. 13 asks for
+	 * information "in a concise, transparent, intelligible and easily
+	 * accessible form, using clear and plain language").
+	 */
+	function emifree_silktide_config_es( $tawk_id ) {
+		return array(
+			'backdrop' => array( 'show' => true ),
+			'icon'     => array( 'position' => 'bottomLeft' ),
+			'prompt'   => array( 'position' => 'bottomLeft' ),
+			'consentTypes' => array(
+				array(
+					'id'          => 'essential',
+					'label'       => 'Esenciales',
+					'required'    => true,
+					'description' => '<p>Estas cookies son necesarias para que el sitio web funcione correctamente y no se pueden desactivar. Ayudan, por ejemplo, al inicio de sesión y a guardar sus preferencias de privacidad.</p>',
+				),
+				array(
+					'id'          => 'analytics',
+					'label'       => 'Analítica',
+					'required'    => false,
+					'gtag'        => array( 'analytics_storage', 'functionality_storage' ),
+					'description' => '<p>Estas cookies nos ayudan a mejorar el sitio web registrando qué páginas son las más populares y cómo se mueven los visitantes por el sitio. Al aceptar las cookies analíticas también se activa nuestro chat en vivo (tawk.to): ambos utilizan la misma señal de consentimiento.</p>',
+				),
+				array(
+					'id'          => 'marketing',
+					'label'       => 'Marketing',
+					'required'    => false,
+					'gtag'        => array( 'ad_storage', 'ad_user_data', 'ad_personalization' ),
+					'description' => '<p>Estas cookies las utilizamos nosotros y nuestros socios publicitarios para mostrarle anuncios relevantes en este sitio web y en otros, y para medir el rendimiento de esas campañas.</p>',
+				),
+			),
+			'text' => array(
+				'prompt' => array(
+					'description'                              => '<p>Utilizamos cookies en nuestro sitio web para mejorar su experiencia de navegación, ofrecerle contenido personalizado y analizar nuestro tráfico.</p>',
+					'acceptAllButtonText'                      => 'Aceptar todo',
+					'acceptAllButtonAccessibleLabel'           => 'Aceptar todas las cookies',
+					'rejectNonEssentialButtonText'             => 'Rechazar las no esenciales',
+					'rejectNonEssentialButtonAccessibleLabel'  => 'Rechazar todas las cookies no esenciales',
+					'preferencesButtonText'                    => 'Preferencias',
+					'preferencesButtonAccessibleLabel'         => 'Alternar las preferencias',
+				),
+				'preferences' => array(
+					'title'                       => 'Personalice sus preferencias de cookies',
+					'description'                 => '<p>Respetamos su derecho a la privacidad. Puede decidir no permitir algunos tipos de cookies. Sus preferencias se aplicarán en todo nuestro sitio web.</p>',
+					'saveButtonText'              => 'Guardar y cerrar',
+					'saveButtonAccessibleLabel'   => 'Guardar sus preferencias de cookies',
+					'creditLinkText'              => 'Obtenga este banner gratis',
+					'creditLinkAccessibleLabel'   => 'Obtenga este banner gratis',
 				),
 			),
 		);

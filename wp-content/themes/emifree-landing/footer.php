@@ -14,6 +14,33 @@
 
 require_once get_template_directory() . '/inc/i18n.php';
 emifree_require_section_data( 'footer' );
+
+/* The footer markup is shared by all three language trees. The tagline,
+   the legal line and the ISO badge caption follow the page language —
+   emifree_get_lang() reads the URL prefix first, so /de/ and /es/ get
+   their own wording and the bare English tree is untouched. */
+$emifree_footer_lang = function_exists( 'emifree_get_lang' ) ? emifree_get_lang() : 'en';
+if ( ! in_array( $emifree_footer_lang, array( 'en', 'de', 'es' ), true ) ) {
+	$emifree_footer_lang = 'en';
+}
+$emifree_footer_tagline = 'Choose the Right Filtration Technology for Your Process.';
+if ( 'de' === $emifree_footer_lang ) {
+	$emifree_footer_tagline = 'Wählen Sie die Filtrationstechnologie, die zu Ihrem Prozess passt.';
+} elseif ( 'es' === $emifree_footer_lang ) {
+	$emifree_footer_tagline = 'Elija la tecnología de filtración adecuada para su proceso.';
+}
+/* The street name stays as the registered name; city and country are
+   translated for the Spanish tree. */
+$emifree_footer_place = 'Pestalozzistraße 13 · 12557 Berlin · Germany';
+if ( 'es' === $emifree_footer_lang ) {
+	$emifree_footer_place = 'Pestalozzistraße 13 · 12557 Berlín · Alemania';
+}
+$emifree_badge_alt = 'ISO 9001 Quality Management certified';
+if ( 'de' === $emifree_footer_lang ) {
+	$emifree_badge_alt = 'ISO 9001 Qualitätsmanagement zertifiziert';
+} elseif ( 'es' === $emifree_footer_lang ) {
+	$emifree_badge_alt = 'ISO 9001 Certificación de gestión de calidad';
+}
 ?>
 
 <footer class="bg-zinc-900 text-white">
@@ -29,7 +56,7 @@ emifree_require_section_data( 'footer' );
 						Emifree
 					</h2>
 					<p class="text-zinc-400 mb-6 leading-relaxed">
-						Choose the Right Filtration Technology for Your Process.
+						<?php echo esc_html( $emifree_footer_tagline ); ?>
 					</p>
 
 					<!-- Social Links -->
@@ -64,26 +91,23 @@ emifree_require_section_data( 'footer' );
 									// data attributes and choose the initial href based on the
 									// site's current language so the links are language-aware.
 									if ( isset( $emifree_link['href_en'] ) ) :
-										// Resolve the active language. Request URI is the
-										// source of truth (matches a user landing on /de/
-										// after the / → /de/ 301 redirect); the cookie is
-										// the fallback for routes without a /de/ prefix.
-										$site_lang  = 'en';
-										$emifree_uri = isset( $_SERVER['REQUEST_URI'] ) ? wp_unslash( $_SERVER['REQUEST_URI'] ) : '';
-										if ( 0 === strpos( $emifree_uri, '/de' ) ) {
-											$site_lang = 'de';
-										} elseif ( isset( $_COOKIE['emifree_lang'] ) ) {
-											$site_lang = strtolower( sanitize_text_field( wp_unslash( $_COOKIE['emifree_lang'] ) ) );
-										} else {
-											$site_lang = strtolower( substr( get_bloginfo( 'language' ), 0, 2 ) );
+										// Resolve the active language. emifree_get_lang() reads the
+										// request URI first (the source of truth for a visitor on
+										// /de/ or /es/), then the emifree_lang cookie for the
+										// routes without a language prefix, and falls back to English.
+										$site_lang = function_exists( 'emifree_get_lang' ) ? emifree_get_lang() : 'en';
+										if ( ! in_array( $site_lang, array( 'en', 'de', 'es' ), true ) ) {
+											$site_lang = 'en';
 										}
-										$initial_href = ( 'de' === $site_lang ) ? $emifree_link['href_de'] : $emifree_link['href_en'];
+										$initial_href = isset( $emifree_link[ 'href_' . $site_lang ] )
+											? $emifree_link[ 'href_' . $site_lang ]
+											: $emifree_link['href_en'];
 										?>
 										<?php
 											// Decide which label to render server-side. Prefer cookie, then site language.
 											$link_label = '';
-											if ( 'de' === $site_lang && ! empty( $emifree_link['name_de'] ) ) {
-												$link_label = $emifree_link['name_de'];
+											if ( ! empty( $emifree_link[ 'name_' . $site_lang ] ) ) {
+												$link_label = $emifree_link[ 'name_' . $site_lang ];
 											} elseif ( ! empty( $emifree_link['name_en'] ) ) {
 												$link_label = $emifree_link['name_en'];
 											} elseif ( ! empty( $emifree_link['name'] ) ) {
@@ -95,6 +119,9 @@ emifree_require_section_data( 'footer' );
 										class="text-zinc-400 hover:text-white transition-colors duration-200 emifree-legal-link"
 										data-href-en="<?php echo esc_attr( $emifree_link['href_en'] ); ?>"
 										data-href-de="<?php echo esc_attr( $emifree_link['href_de'] ); ?>"
+										<?php if ( isset( $emifree_link['href_es'] ) ) : ?>
+											data-href-es="<?php echo esc_attr( $emifree_link['href_es'] ); ?>"
+										<?php endif; ?>
 										<?php if ( ! empty( $emifree_link['onclick'] ) ) : ?>
 										onclick="<?php echo esc_attr( $emifree_link['onclick'] ); ?>"
 										<?php endif; ?>
@@ -130,18 +157,14 @@ emifree_require_section_data( 'footer' );
 			   no target and no hover/focus affordance, so nothing
 			   implies a destination the certificate does not lead to.
 			   It is a static trust mark next to the copyright line. */
-			$emifree_badge_is_de = ( 0 === strpos(
-				isset( $_SERVER['REQUEST_URI'] ) ? wp_unslash( $_SERVER['REQUEST_URI'] ) : '',
-				'/de'
-			) );
-			$emifree_badge_url  = get_template_directory_uri() . '/assets/badges/iso9001_badge_' . ( $emifree_badge_is_de ? 'de' : 'en' ) . '.png';
-			$emifree_badge_alt  = $emifree_badge_is_de
-				? 'ISO 9001 Qualitätsmanagement zertifiziert'
-				: 'ISO 9001 Quality Management certified';
+			/* The badge artwork exists in a German and an English version. The
+			mark itself is language-neutral, so Spanish visitors get the
+			English artwork with a Spanish caption. */
+			$emifree_badge_url  = get_template_directory_uri() . '/assets/badges/iso9001_badge_' . ( 'de' === $emifree_footer_lang ? 'de' : 'en' ) . '.png';
 			?>
 			<div class="flex items-center gap-3 text-zinc-400 text-sm">
 				<span>
-					© <?php echo esc_html( gmdate( 'Y' ) ); ?> Emifree GmbH · Pestalozzistraße 13 · 12557 Berlin · Germany
+					© <?php echo esc_html( gmdate( 'Y' ) ); ?> Emifree GmbH · <?php echo esc_html( $emifree_footer_place ); ?>
 				</span>
 				<img
 					src="<?php echo esc_url( $emifree_badge_url ); ?>"

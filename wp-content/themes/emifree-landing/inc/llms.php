@@ -68,6 +68,12 @@ function emifree_register_llms_route() {
 		'index.php?emifree_llms=1&emifree_llms_lang=de',
 		'top'
 	);
+	// Spanish llms.txt at /es/llms.txt. Same trailing-slash tolerance.
+	add_rewrite_rule(
+		'^es/llms\.txt/?$',
+		'index.php?emifree_llms=1&emifree_llms_lang=es',
+		'top'
+	);
 }
 add_action( 'init', 'emifree_register_llms_route' );
 
@@ -88,13 +94,19 @@ function emifree_serve_llms_txt() {
 		return;
 	}
 	$emifree_lang = get_query_var( 'emifree_llms_lang' );
-	if ( 'de' !== $emifree_lang ) {
+	if ( ! in_array( $emifree_lang, array( 'en', 'de', 'es' ), true ) ) {
 		$emifree_lang = 'en';
 	}
 	nocache_headers();
 	header( 'Content-Type: text/plain; charset=utf-8' );
 	header( 'X-Robots-Tag: noindex' );
-	echo 'de' === $emifree_lang ? emifree_llms_txt_body_de() : emifree_llms_txt_body_en(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped, static text body, no user input.
+	if ( 'de' === $emifree_lang ) {
+		echo emifree_llms_txt_body_de(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped, static text body, no user input.
+	} elseif ( 'es' === $emifree_lang ) {
+		echo emifree_llms_txt_body_es(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped, static text body, no user input.
+	} else {
+		echo emifree_llms_txt_body_en(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped, static text body, no user input.
+	}
 	exit;
 }
 add_action( 'template_redirect', 'emifree_serve_llms_txt', 20 );
@@ -291,6 +303,129 @@ function emifree_llms_txt_body_de() {
 	$emifree_lines[] = '';
 
 	return implode( "\n", $emifree_lines ) . "\n";
+}
+
+
+/**
+ * Build the Spanish llms.txt body.
+ *
+ * Same structure as the English and German versions; the content is the
+ * Spanish translation. The URLs are the Spanish ones where a Spanish
+ * page exists, the English ones are kept as the fallback citation
+ * source for the pages that have not shipped in Spanish yet.
+ *
+ * @return string
+ */
+function emifree_llms_txt_body_es() {
+	$emifree_lines   = array();
+	$emifree_lines[] = '# Emifree';
+	$emifree_lines[] = '';
+	$emifree_lines[] = '> Soluciones industriales de filtración de aire con poco mantenimiento para mecanizado CNC, rectificado y procesado de metal. Autolimpieza, sin cambio de cartuchos, separación con filtros HEPA.';
+	$emifree_lines[] = '';
+
+	$emifree_lines[] = '## Empresa';
+	$emifree_lines[] = '';
+	$emifree_lines[] = 'Emifree desarrolla y fabrica sistemas industriales de filtración de aire para máquinas-herramienta, talleres y líneas de producción en las que la niebla de aceite, los aerosoles de refrigerante y el polvo seco deben separarse directamente en la fuente. La gama de productos incluye filtración mecánica, electrostática y de polvos, concebida para un bajo mantenimiento, una larga vida útil y una calidad de aire de sala limpia.';
+	$emifree_lines[] = '';
+	$emifree_lines[] = 'Confían nosotros, entre otros: Mercedes-Benz, BMW, GM, NSK, Knorr-Bremse y Siemens.';
+	$emifree_lines[] = '';
+	$emifree_lines[] = '- Sectores: mecanizado CNC, torneado, fresado, rectificado, electroerosión, carpintería, procesado de metal, alimentación y cereales, farmacéutica, automoción.';
+	$emifree_lines[] = '- Sede: Alemania.';
+	$emifree_lines[] = '- Idiomas: inglés (predeterminado), alemán, español.';
+	$emifree_lines[] = '';
+
+	$emifree_lines[] = '## Productos';
+	$emifree_lines[] = '';
+	$emifree_lines[] = '### Filtración mecánica (separador mecánico de niebla de aceite)';
+	$emifree_lines[] = 'Separación de niebla de aceite y polvo de nivel industrial mediante separación centrífuga. Hasta 2.750 m³/h de caudal de aire, filtro HEPA opcional, boquillas de autolimpieza. Aplicaciones: mecanizado CNC, rectificado, torneado, fresado, electroerosión.';
+	$emifree_lines[] = '';
+	$emifree_lines[] = '### Filtración electrostática (separador electrostático de niebla de aceite)';
+	$emifree_lines[] = 'Tecnología avanzada de descarga corona para partículas submicrónicas, humo y olores industriales. Preparado para la Industria 4.0 (Siemens Touch-Panel, PROFINET/PROFIBUS). Aplicaciones: mecanizado de alta velocidad, humo de refrigerante, soldadura y soldeo, procesos químicos y farmacéuticos.';
+	$emifree_lines[] = '';
+	$emifree_lines[] = '### Filtración de polvos';
+	$emifree_lines[] = 'Captación de polvo de alta eficiencia para procesos secos. Configuraciones de cartuchos y de bolsas, limpieza por pulso de aire, protección ATEX opcional. Aplicaciones: carpintería, rectificado de metal, procesado de minerales, alimentación y cereales, farmacéutica.';
+	$emifree_lines[] = '';
+	$emifree_lines[] = 'La familia de producto principal es la Emifree ECO Air Cleaner.';
+	$emifree_lines[] = '';
+
+	$emifree_lines[] = '## Páginas principales';
+	$emifree_lines[] = '';
+	$emifree_lines[] = '- [' . home_url( '/es/' ) . ']( ' . home_url( '/es/' ) . ' ): Página de inicio en español.';
+	$emifree_lines[] = '- [' . home_url( '/es/#productos' ) . ']( ' . home_url( '/es/#productos' ) . ' ): Gama de productos, filtración mecánica, electrostática y de polvos.';
+	$emifree_lines[] = '- [' . home_url( '/es/#aplicaciones' ) . ']( ' . home_url( '/es/#aplicaciones' ) . ' ): Aplicaciones por sector, dónde se instalan los filtros de Emifree.';
+	$emifree_lines[] = '- [' . home_url( '/es/#tecnologia' ) . ']( ' . home_url( '/es/#tecnologia' ) . ' ): Cómo funciona la tecnología, física de separación, rendimiento HEPA.';
+	$emifree_lines[] = '- [' . home_url( '/es/#conocimiento' ) . ']( ' . home_url( '/es/#conocimiento' ) . ' ): Base de conocimiento y artículos de ingeniería.';
+	$emifree_lines[] = '- [' . home_url( '/es/#contacto' ) . ']( ' . home_url( '/es/#contacto' ) . ' ): Formulario de contacto y envío de consultas.';
+	$emifree_lines[] = '- [' . home_url( '/en/' ) . ']( ' . home_url( '/en/' ) . ' ): Página de inicio en inglés.';
+	$emifree_lines[] = '- [' . home_url( '/de/' ) . ']( ' . home_url( '/de/' ) . ' ): Página de inicio en alemán.';
+	$emifree_lines[] = '';
+
+	$emifree_lines[] = '## Legal';
+	$emifree_lines[] = '';
+	$emifree_lines[] = '- [' . home_url( '/es/aviso-legal/' ) . ']( ' . home_url( '/es/aviso-legal/' ) . ' ): Aviso legal (español), información del operador.';
+	$emifree_lines[] = '- [' . home_url( '/es/privacidad/' ) . ']( ' . home_url( '/es/privacidad/' ) . ' ): Política de privacidad (español).';
+	$emifree_lines[] = '- [' . home_url( '/es/terminos/' ) . ']( ' . home_url( '/es/terminos/' ) . ' ): Términos y condiciones (español).';
+	$emifree_lines[] = '- [' . home_url( '/impressum/' ) . ']( ' . home_url( '/impressum/' ) . ' ): Imprint (inglés), información de la empresa.';
+	$emifree_lines[] = '- [' . home_url( '/de/impressum/' ) . ']( ' . home_url( '/de/impressum/' ) . ' ): Impressum (alemán), información del operador.';
+	$emifree_lines[] = '';
+
+	$emifree_lines[] = '## Base de conocimiento';
+	$emifree_lines[] = '';
+	$emifree_lines[] = '- [' . home_url( '/es/blog/' ) . ']( ' . home_url( '/es/blog/' ) . ' ): Artículos de ingeniería sobre filtración de aire industrial, niebla de aceite y cumplimiento de la calidad del aire.';
+	$emifree_lines   = array_merge( $emifree_lines, emifree_llms_collect_blog_post_lines_es() );
+	$emifree_lines[] = '';
+
+	$emifree_lines[] = '## Manifiestos';
+	$emifree_lines[] = '';
+	$emifree_lines[] = '- [' . home_url( '/robots.txt' ) . ']( ' . home_url( '/robots.txt' ) . ' ): Directivas para rastreadores (inglés y principales bots de IA).';
+	$emifree_lines[] = '- [' . home_url( '/sitemap.xml' ) . ']( ' . home_url( '/sitemap.xml' ) . ' ): Sitemap XML con alternantes hreflang.';
+	$emifree_lines[] = '- [' . home_url( '/llms.txt' ) . ']( ' . home_url( '/llms.txt' ) . ' ): Versión inglesa de este manifiesto.';
+	$emifree_lines[] = '- [' . home_url( '/de/llms.txt' ) . ']( ' . home_url( '/de/llms.txt' ) . ' ): Versión alemana de este manifiesto.';
+	$emifree_lines[] = '';
+
+	return implode( "\n", $emifree_lines ) . "\n";
+}
+
+/**
+ * Enumerate published blog posts for the Spanish llms.txt.
+ *
+ * Uses the Spanish metadata array when it exists and falls back to the
+ * English title for the articles that have not shipped in Spanish yet,
+ * so a Spanish-reading model still gets a citable source instead of
+ * inventing an answer.
+ *
+ * @return string[]
+ */
+function emifree_llms_collect_blog_post_lines_es() {
+	$emifree_lines = array();
+	if ( ! function_exists( 'emifree_get_all_blog_posts_merged' ) ) {
+		$emifree_knowledge_path = get_template_directory() . '/inc/knowledge.php';
+		if ( file_exists( $emifree_knowledge_path ) ) {
+			require_once $emifree_knowledge_path;
+		}
+	}
+	if ( ! function_exists( 'emifree_get_all_blog_posts_merged' ) ) {
+		return $emifree_lines;
+	}
+	$emifree_merged_en = emifree_get_all_blog_posts_merged( 'en' );
+	$emifree_es_posts  = function_exists( 'emifree_blog_posts_es' ) ? emifree_blog_posts_es() : array();
+
+	foreach ( $emifree_es_posts as $emifree_slug => $emifree_post ) {
+		$emifree_title = isset( $emifree_post['title'] ) ? (string) $emifree_post['title'] : $emifree_slug;
+		$emifree_url  = home_url( '/es/blog/' . $emifree_slug . '/' );
+		$emifree_lines[] = '- [' . $emifree_url . ']( ' . $emifree_url . ' ): ' . $emifree_title . '.';
+	}
+	// Articles that exist only in English, still useful as a citation
+	// source for a Spanish-reading model.
+	foreach ( $emifree_merged_en as $emifree_slug => $emifree_post ) {
+		if ( isset( $emifree_es_posts[ $emifree_slug ] ) ) {
+			continue;
+		}
+		$emifree_title = isset( $emifree_post['title'] ) ? (string) $emifree_post['title'] : $emifree_slug;
+		$emifree_url  = home_url( '/blog/' . $emifree_slug . '/' );
+		$emifree_lines[] = '- [' . $emifree_url . ']( ' . home_url( '/blog/' . $emifree_slug . '/' ) . ' ): ' . $emifree_title . ' (inglés).';
+	}
+	return $emifree_lines;
 }
 
 /**

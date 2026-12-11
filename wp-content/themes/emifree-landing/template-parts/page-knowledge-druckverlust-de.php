@@ -28,6 +28,11 @@ $emifree_pd_i18n_de = array(
 	'diameter'       => 'Durchmesser',
 	'components'     => 'Komponenten',
 	'addRow'         => '+ Komponente hinzufügen',
+	// Die drei Spaltenüberschriften der Ergebnistabelle — ohne diese
+	// Schlüssel schrieb das JS den Schlüsselnamen in die Tabelle.
+	'frictionLoss'   => 'Reibung',
+	'minorLoss'      => 'Einzelwiderstände',
+	'totalDrop'      => 'Gesamt ΔP',
 	'methodology'    => 'Methodik',
 	'methodBody'     => '<b>1. Luftdaten (Normbedingungen, 20°C / Meereshöhe):</b> ρ = 1,2 kg/m³, μ = 1,81×10⁻⁵ Pa·s. <br><br><b>2. Strömungsgrößen pro Abschnitt:</b> D = Abschnittsdurchmesser (m), A = π·D²/4, V = Q/A, Re = ρ·V·D/μ. <br><br><b>3. Reibungsfaktor (Swamee–Jain, explizit):</b> f = 0,25 / [log₁₀(ε/3,7D + 5,74/Re⁰·⁹)]². ε nach Material: verzinkter Stahl = 0,15 mm, Aluminium = 0,0015 mm, Schwarzstahl = 0,045 mm. <br><br><b>4. Reibungsverlust gerader Rohre (Darcy–Weisbach):</b> ΔP_f = f·(L/D)·½·ρ·V² pro Zeile. <br><br><b>5. Einzelwiderstand Formstücke (K-Faktor, Idelchik / ASHRAE Mittelwerte):</b> ΔP_m = K·½·ρ·V² pro Zeile. K-Werte: 90°-Bogen = 0,18, 45°-Bogen = 0,20, T-Stück = 1,20, Y-Stück = 0,60, Reduzierstück = 0,10. <br><br><b>6. Reduzierstück-Durchmesserübergang:</b> Wird eine Zeile als Reduzierstück markiert, wird der effektive Durchmesser des Abschnitts ab dieser Zeile auf den Reduzierstück-Ausgang aktualisiert. <br><br><b>7. Anwendungskorrektur (K_app):</b> Der Roh-Gesamtverlust wird mit 1,0 (HVAC), 1,15 (Ölnebel, berücksichtigt die Reibung des Flüssigkeitsfilms an der Rohrwand) oder 1,25 (Staub, berücksichtigt Partikelbeschleunigung und Wandaufprall) multipliziert. <br><br><b>8. Endergebnis:</b> ΔP_gesamt = (Σ ΔP_f + Σ ΔP_m) × K_app. Empfohlener Ventilator-Statikdruck = ΔP_gesamt × 2 (branchenübliche 2×-Sicherheitsmarge).',
 	'limitations'    => 'Einschränkungen',

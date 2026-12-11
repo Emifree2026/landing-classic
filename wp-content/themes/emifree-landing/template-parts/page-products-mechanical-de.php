@@ -88,7 +88,7 @@ $emifree_contact_url       = home_url( '/de/?quote=mechanical#contact' );
 				<ol class="flex flex-wrap items-center gap-1">
 					<li><a href="<?php echo esc_url( home_url( '/de/' ) ); ?>" class="hover:text-blue-700">Startseite</a></li>
 					<li aria-hidden="true">/</li>
-					<li><a href="<?php echo esc_url( home_url( '/de/#produkte' ) ); ?>" class="hover:text-blue-700">Produkte</a></li>
+					<li><a href="<?php echo esc_url( home_url( '/de/#products' ) ); ?>" class="hover:text-blue-700">Produkte</a></li>
 					<li aria-hidden="true">/</li>
 					<li aria-current="page" class="text-slate-700">Mechanische Filtration</li>
 				</ol>

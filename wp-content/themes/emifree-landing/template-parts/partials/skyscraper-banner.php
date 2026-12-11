@@ -49,12 +49,21 @@ $emifree_skyscraper_lang = function_exists( 'emifree_template_lang' ) ? emifree_
 
 $emifree_skyscraper_copy = ( 'de' === $emifree_skyscraper_lang )
 	? array(
-		'headline_html' => 'Dieselbe selbstreinigende Technologie, jetzt in <span class="text-[#1d4ed8]">Schwarz</span>',
+		'headline_html' => 'Dieselbe selbstreinigende Technologie, jetzt in <span class="text-[#1d4ed8]">schwarz</span>',
 		'subline'       => 'Verbessern Sie Ihre CNC-Luftfiltration mit unserem selbstreinigenden ECO AIR CLEANER',
 		'cta'           => 'Mehr erfahren',
 		'url'           => home_url( '/de/produkte/mechanische-filtration/' ),
-		'cta_label'     => 'Mehr erfahren zum ECO AIR CLEANER in Schwarz',
+		'cta_label'     => 'Mehr erfahren zum ECO AIR CLEANER in schwarz',
 		'image_alt'     => 'Emifree ECO AIR CLEANER in schwarz',
+	)
+	: ( 'es' === $emifree_skyscraper_lang
+	? array(
+		'headline_html' => 'La misma tecnología de autolimpieza, ahora en <span class="text-[#1d4ed8]">negro</span>',
+		'subline'       => 'Mejore la filtración de aire de su CNC con nuestro ECO AIR CLEANER autolimpiable',
+		'cta'           => 'Más información',
+		'url'           => home_url( '/es/productos/filtracion-mecanica/' ),
+		'cta_label'     => 'Más información sobre el ECO AIR CLEANER en negro',
+		'image_alt'     => 'Emifree ECO AIR CLEANER en negro',
 	)
 	: array(
 		'headline_html' => 'Same self-cleaning technology now in <span class="text-[#1d4ed8]">Black</span>',
@@ -63,7 +72,7 @@ $emifree_skyscraper_copy = ( 'de' === $emifree_skyscraper_lang )
 		'url'           => home_url( '/en/products/mechanical/' ),
 		'cta_label'     => 'Learn more about the ECO AIR CLEANER in black',
 		'image_alt'     => 'Emifree ECO AIR CLEANER in black',
-	);
+	) );
 
 $emifree_skyscraper_image = get_template_directory_uri() . '/assets/images/banners/eco-air-cleaner-black.webp';
 ?>

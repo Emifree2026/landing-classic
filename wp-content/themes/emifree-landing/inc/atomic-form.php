@@ -70,6 +70,10 @@ function emifree_contact_prefill_messages() {
 				'label'   => 'Mechanische Filtration',
 				'message' => 'Ich möchte ein Angebot für Mechanische Filtration anfordern.',
 			),
+			'es' => array(
+				'label'   => 'Filtración mecánica',
+				'message' => 'Me gustaría recibir un presupuesto para la filtración mecánica.',
+			),
 		),
 		'electrostatic' => array(
 			'en' => array(
@@ -80,6 +84,10 @@ function emifree_contact_prefill_messages() {
 				'label'   => 'Elektrostatische Filtration',
 				'message' => 'Ich möchte ein Angebot für Elektrostatische Filtration anfordern.',
 			),
+			'es' => array(
+				'label'   => 'Filtración electrostática',
+				'message' => 'Me gustaría recibir un presupuesto para la filtración electrostática.',
+			),
 		),
 		'dust'          => array(
 			'en' => array(
@@ -89,6 +97,10 @@ function emifree_contact_prefill_messages() {
 			'de' => array(
 				'label'   => 'Staubfiltration',
 				'message' => 'Ich möchte ein Angebot für Staubfiltration anfordern.',
+			),
+			'es' => array(
+				'label'   => 'Filtración de polvos',
+				'message' => 'Me gustaría recibir un presupuesto para la filtración de polvos.',
 			),
 		),
 	);

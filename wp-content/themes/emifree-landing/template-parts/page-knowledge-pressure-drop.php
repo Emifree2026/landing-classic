@@ -54,6 +54,11 @@ $emifree_pd_i18n = array(
 	'diameter'       => 'Diameter',
 	'components'     => 'Components',
 	'addRow'         => '+ Add component',
+	// The result table's three column labels. Without these keys the
+	// JS fell back to the key name and rendered "frictionLoss" etc.
+	'frictionLoss'   => 'Friction',
+	'minorLoss'      => 'Minor loss',
+	'totalDrop'      => 'Total ΔP',
 	'methodology'    => 'Methodology',
 	'methodBody'     => '<b>1. Air properties (standard conditions, 20°C / sea level):</b> ρ = 1.2 kg/m³, μ = 1.81×10⁻⁵ Pa·s. <br><br><b>2. Section flow properties (per section):</b> D = section diameter (m), A = π·D²/4, V = Q/A, Re = ρ·V·D/μ. <br><br><b>3. Friction factor (Swamee–Jain, explicit):</b> f = 0.25 / [log₁₀(ε/3.7D + 5.74/Re⁰·⁹)]². ε from material: galvanized = 0.15 mm, aluminum = 0.0015 mm, black steel = 0.045 mm. <br><br><b>4. Straight-tube friction (Darcy–Weisbach):</b> ΔP_f = f·(L/D)·½·ρ·V² per row. <br><br><b>5. Fitting loss (K-factor, Idelchik / ASHRAE averages):</b> ΔP_m = K·½·ρ·V² per row. K values: 90° elbow = 0.18, 45° elbow = 0.20, T-junction = 1.20, Y-connector = 0.60, reducer = 0.10. <br><br><b>6. Reducer step-down:</b> When a row is a reducer, the section\'s effective diameter is updated to the reducer\'s outlet for all subsequent rows. <br><br><b>7. Application correction (K_app):</b> Total raw loss is multiplied by 1.0 (HVAC), 1.15 (oil mist, accounts for liquid film drag), or 1.25 (dust, accounts for particle acceleration and wall impact). <br><br><b>8. Final result:</b> ΔP_total = (Σ ΔP_f + Σ ΔP_m) × K_app. Recommended fan static pressure = ΔP_total × 2 (industry 2× safety margin).',
 	'limitations'    => 'Limitations',

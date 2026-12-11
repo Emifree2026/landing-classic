@@ -69,9 +69,9 @@ if ( ! function_exists( 'emifree_footer_links' ) ) :
 					array( 'name' => 'Downloads',                   'href' => home_url( '/de/wissen/downloads/' ) ),
 				),
 				'Legal'      => array(
-					array( 'name_en' => 'Imprint',              'name_de' => 'Impressum',            'href_en' => home_url( '/impressum/' ),     'href_de' => home_url( '/de/impressum/' ) ),
-					array( 'name_en' => 'Privacy Policy',       'name_de' => 'Datenschutz',          'href_en' => home_url( '/privacy/' ),       'href_de' => home_url( '/de/datenschutz/' ) ),
-					array( 'name_en' => 'General Terms (GTC)',  'name_de' => 'AGB',                  'href_en' => home_url( '/terms/' ),         'href_de' => home_url( '/de/agb/' ) ),
+					array( 'name_en' => 'Imprint',              'name_de' => 'Impressum',            'name_es' => 'Aviso legal',          'href_en' => home_url( '/impressum/' ),     'href_de' => home_url( '/de/impressum/' ), 'href_es' => home_url( '/es/aviso-legal/' ) ),
+					array( 'name_en' => 'Privacy Policy',       'name_de' => 'Datenschutz',          'name_es' => 'Privacidad',           'href_en' => home_url( '/privacy/' ),       'href_de' => home_url( '/de/datenschutz/' ), 'href_es' => home_url( '/es/privacidad/' ) ),
+					array( 'name_en' => 'General Terms (GTC)',  'name_de' => 'AGB',                  'name_es' => 'Términos y condiciones', 'href_en' => home_url( '/terms/' ),         'href_de' => home_url( '/de/agb/' ),      'href_es' => home_url( '/es/terminos/' ) ),
 					// Opens the Silktide preferences modal (added with the
 					// Cookiebot → Silktide swap, see inc/consent.php). href_* is
 					// '#' so a noscript user still gets a clickable target; the
@@ -86,8 +86,43 @@ if ( ! function_exists( 'emifree_footer_links' ) ) :
 					array(
 						'name_en' => 'Cookie settings',
 						'name_de' => 'Cookie-Einstellungen',
+						'name_es' => 'Configuración de cookies',
 						'href_en' => '#',
 						'href_de' => '#',
+						'href_es' => '#',
+						'onclick' => "if (window.silktideConsentManager && typeof window.silktideConsentManager.getInstance === 'function') { var inst = window.silktideConsentManager.getInstance(); if (inst && typeof inst.toggleModal === 'function') { inst.toggleModal(true); } } return false;",
+					),
+				),
+			);
+		}
+
+		// Spanish tree. Same three columns, Spanish wording, and
+		// every href stays inside the /es/ tree so a Spanish visitor
+		// keeps reading Spanish pages.
+		$emifree_is_es = ( '/es' === $emifree_uri || 0 === strpos( $emifree_uri, '/es/' ) );
+		if ( $emifree_is_es ) {
+			return array(
+				'Empresa'  => array(
+					array( 'name' => 'Blog',     'href' => home_url( '/es/blog/' ) ),
+					array( 'name' => 'Contacto', 'href' => home_url( '/es/#contact' ) ),
+				),
+				'Recursos' => array(
+					array( 'name' => 'Calculadora de dimensionamiento de conductos', 'href' => home_url( '/es/conocimiento/calculadora-conductos/' ) ),
+					array( 'name' => 'Calculadora de pérdida de presión',             'href' => home_url( '/es/conocimiento/calculadora-perdida-presion/' ) ),
+					array( 'name' => 'Sobre nosotros', 'href' => home_url( '/es/conocimiento/sobre-nosotros/' ) ),
+					array( 'name' => 'Descargas',      'href' => home_url( '/es/conocimiento/descargas/' ) ),
+				),
+				'Legal'    => array(
+					array( 'name_en' => 'Imprint',             'name_de' => 'Impressum',              'name_es' => 'Aviso legal',             'href_en' => home_url( '/impressum/' ),       'href_de' => home_url( '/de/impressum/' ),   'href_es' => home_url( '/es/aviso-legal/' ) ),
+					array( 'name_en' => 'Privacy Policy',      'name_de' => 'Datenschutz',            'name_es' => 'Privacidad',              'href_en' => home_url( '/privacy/' ),         'href_de' => home_url( '/de/datenschutz/' ), 'href_es' => home_url( '/es/privacidad/' ) ),
+					array( 'name_en' => 'General Terms (GTC)', 'name_de' => 'AGB',                    'name_es' => 'Términos y condiciones', 'href_en' => home_url( '/terms/' ),           'href_de' => home_url( '/de/agb/' ),        'href_es' => home_url( '/es/terminos/' ) ),
+					array(
+						'name_en' => 'Cookie settings',
+						'name_de' => 'Cookie-Einstellungen',
+						'name_es' => 'Configuración de cookies',
+						'href_en' => '#',
+						'href_de' => '#',
+						'href_es' => '#',
 						'onclick' => "if (window.silktideConsentManager && typeof window.silktideConsentManager.getInstance === 'function') { var inst = window.silktideConsentManager.getInstance(); if (inst && typeof inst.toggleModal === 'function') { inst.toggleModal(true); } } return false;",
 					),
 				),
@@ -124,9 +159,9 @@ if ( ! function_exists( 'emifree_footer_links' ) ) :
 				array( 'name' => 'Downloads',                  'href' => home_url( '/en/knowledge/downloads/' ) ),
 			),
 			    'Legal'     => array(
-				    array( 'name_en' => 'Imprint',              'name_de' => 'Impressum',            'href_en' => home_url( '/impressum/' ),     'href_de' => home_url( '/de/impressum/' ) ),
-				    array( 'name_en' => 'Privacy Policy',       'name_de' => 'Datenschutz',          'href_en' => home_url( '/privacy/' ),       'href_de' => home_url( '/de/datenschutz/' ) ),
-				    array( 'name_en' => 'General Terms (GTC)',  'name_de' => 'AGB',                  'href_en' => home_url( '/terms/' ),         'href_de' => home_url( '/de/agb/' ) ),
+				    array( 'name_en' => 'Imprint',              'name_de' => 'Impressum',            'name_es' => 'Aviso legal',          'href_en' => home_url( '/impressum/' ),     'href_de' => home_url( '/de/impressum/' ), 'href_es' => home_url( '/es/aviso-legal/' ) ),
+				    array( 'name_en' => 'Privacy Policy',       'name_de' => 'Datenschutz',          'name_es' => 'Privacidad',           'href_en' => home_url( '/privacy/' ),       'href_de' => home_url( '/de/datenschutz/' ), 'href_es' => home_url( '/es/privacidad/' ) ),
+				    array( 'name_en' => 'General Terms (GTC)',  'name_de' => 'AGB',                  'name_es' => 'Términos y condiciones', 'href_en' => home_url( '/terms/' ),         'href_de' => home_url( '/de/agb/' ),      'href_es' => home_url( '/es/terminos/' ) ),
 				    // Opens the Silktide preferences modal (added with the
 				    // Cookiebot → Silktide swap, see inc/consent.php). href_* is
 				    // '#' so a noscript user still gets a clickable target; the
@@ -141,8 +176,10 @@ if ( ! function_exists( 'emifree_footer_links' ) ) :
 				    array(
 					    'name_en' => 'Cookie settings',
 					    'name_de' => 'Cookie-Einstellungen',
+					    'name_es' => 'Configuración de cookies',
 					    'href_en' => '#',
 					    'href_de' => '#',
+					    'href_es' => '#',
 					    'onclick' => "if (window.silktideConsentManager && typeof window.silktideConsentManager.getInstance === 'function') { var inst = window.silktideConsentManager.getInstance(); if (inst && typeof inst.toggleModal === 'function') { inst.toggleModal(true); } } return false;",
 				    ),
 			    ),

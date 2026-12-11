@@ -24,7 +24,7 @@ $emifree_subpages = array(
 		'title'       => 'Über uns',
 		'description' => 'Unsere Geschichte, Mission und das Team hinter den Emifree-Luftfiltrationssystemen.',
 		'icon'        => 'users',
-		'url'         => home_url( '/de/wissen/about/' ),
+		'url'         => home_url( '/de/wissen/ueber-uns/' ),
 	),
 	array(
 		'slug'        => 'downloads',

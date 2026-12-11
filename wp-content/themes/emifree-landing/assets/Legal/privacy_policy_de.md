@@ -48,7 +48,7 @@ Gemäß den geltenden gesetzlichen Bestimmungen haben Sie jederzeit folgende Rec
 
 \* \*\*Recht auf Beschwerde (Art. 77 DSGVO):\*\* Bei Datenschutzverletzungen haben Sie das Recht, eine Beschwerde bei einer zuständigen Datenschutzaufsichtsbehörde einzureichen.
 
-\-—
+\---
 
 \## 3. Einwilligungsmanagement und Plugins
 

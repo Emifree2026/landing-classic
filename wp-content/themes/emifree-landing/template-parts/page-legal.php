@@ -29,12 +29,32 @@ function emifree_seo_register( $slug, $lang = 'en' ) {
 	if ( ! $emifree_page ) {
 		return;
 	}
+	// hreflang cluster. The legal pages exist in all three languages,
+	// so they carry the same alternates as the rest of the site: the
+	// page's own URL plus the EN / DE / ES siblings. x-default is the
+	// English page (the site's default language).
+	$emifree_legal_hreflang = array();
+	foreach ( array( 'en', 'de', 'es' ) as $emifree_code ) {
+		$emifree_key = $emifree_code . '_url';
+		if ( ! empty( $emifree_page[ $emifree_key ] ) ) {
+			$emifree_legal_hreflang[ $emifree_code ] = $emifree_page[ $emifree_key ];
+		}
+	}
+	if ( empty( $emifree_legal_hreflang[ $lang ] ) ) {
+		// The page's own language is always present.
+		$emifree_legal_hreflang[ $lang ] = $emifree_page['url'];
+	}
+	if ( ! isset( $emifree_legal_hreflang['x-default'] ) && ! empty( $emifree_legal_hreflang['en'] ) ) {
+		$emifree_legal_hreflang['x-default'] = $emifree_legal_hreflang['en'];
+	}
+
 	emifree_seo_page_with_schema(
 		$emifree_page['title'],
 		$emifree_page['description'],
 		$emifree_page['url'],
 		'emifree-legal-' . $lang . '-' . $slug . '-schema',
-		$emifree_page['schema']
+		$emifree_page['schema'],
+		$emifree_legal_hreflang
 	);
 }
 
@@ -48,8 +68,9 @@ function emifree_render_legal_page_body( $slug, $lang = 'en' ) {
 		echo '<p class="max-w-3xl mx-auto px-4 py-12 text-zinc-700">Page not found.</p>';
 		return;
 	}
-	$emifree_back_to_home  = ( 'de' === $lang ) ? 'Zur Startseite' : 'Back to home';
-	$emifree_back_to_root  = ( 'de' === $lang ) ? home_url( '/de/' ) : home_url( '/' );
+	$emifree_back_to_home  = ( 'de' === $lang ) ? 'Zur Startseite' : ( ( 'es' === $lang ) ? 'Volver al inicio' : 'Back to home' );
+	$emifree_back_to_root  = ( 'de' === $lang ) ? home_url( '/de/' ) : ( ( 'es' === $lang ) ? home_url( '/es/' ) : home_url( '/' ) );
+	$emifree_breadcrumb_root = ( 'es' === $lang ) ? 'Inicio' : 'Home';
 	?>
 	<div class="min-h-screen bg-white">
 		<div class="bg-slate-50 border-b border-slate-200">
@@ -63,7 +84,7 @@ function emifree_render_legal_page_body( $slug, $lang = 'en' ) {
 				</a>
 
 				<nav aria-label="breadcrumb" class="mb-6 text-sm text-zinc-500">
-					<a href="<?php echo esc_url( $emifree_back_to_root ); ?>" class="hover:text-blue-700">Home</a>
+					<a href="<?php echo esc_url( $emifree_back_to_root ); ?>" class="hover:text-blue-700"><?php echo esc_html( $emifree_breadcrumb_root ); ?></a>
 					<span class="mx-2" aria-hidden="true">/</span>
 					<span class="text-zinc-700"><?php echo esc_html( $emifree_page['title'] ); ?></span>
 				</nav>

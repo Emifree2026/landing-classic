@@ -15,6 +15,35 @@
  */
 
 require_once get_template_directory() . '/inc/nav.php';
+
+/* Language-specific header.
+ *
+ * header-de.php and header-es.php are complete copies of this file with
+ * their own wording: the logo target, the aria labels and the
+ * "Language" / "Idioma" caption of the switcher. The German and
+ * Spanish trees need them — the logo has to stay inside the visitor's
+ * language tree, and the switcher caption has to be in that language.
+ *
+ * The swap used to be done by a dispatcher on the `template_include`
+ * filter that looked for a template whose basename was "header.php".
+ * That never fired: `template_include` always carries the PAGE
+ * template (front-page-de.php, page-blog-de.php, …), never header.php.
+ * So every language tree rendered the English header. Delegating from
+ * here fixes it for all three trees at once — get_header() includes
+ * this file, and the include of the language variant replaces it
+ * wholesale, the `return` below keeps the English markup from being
+ * emitted as well. */
+$emifree_header_variant = '';
+if ( function_exists( 'emifree_get_lang' ) ) {
+	$emifree_header_lang = emifree_get_lang();
+	if ( 'de' === $emifree_header_lang || 'es' === $emifree_header_lang ) {
+		$emifree_header_variant = get_template_directory() . '/header-' . $emifree_header_lang . '.php';
+	}
+}
+if ( $emifree_header_variant && file_exists( $emifree_header_variant ) ) {
+	include $emifree_header_variant;
+	return;
+}
 ?><!DOCTYPE html>
 <html <?php language_attributes(); ?>>
 <head>
@@ -136,6 +165,7 @@ require_once get_template_directory() . '/inc/nav.php';
 						$emifree_languages = array(
 							array( 'code' => 'EN', 'name' => 'English' ),
 							array( 'code' => 'DE', 'name' => 'Deutsch' ),
+							array( 'code' => 'ES', 'name' => 'Español' ),
 						);
 						$emifree_current_lang = strtolower( emifree_get_lang() );
 						foreach ( $emifree_languages as $emifree_lang ) :
@@ -210,6 +240,7 @@ require_once get_template_directory() . '/inc/nav.php';
 					$emifree_mobile_langs = array(
 						array( 'code' => 'EN', 'label' => 'EN' ),
 						array( 'code' => 'DE', 'label' => 'DE' ),
+						array( 'code' => 'ES', 'label' => 'ES' ),
 					);
 					foreach ( $emifree_mobile_langs as $emifree_ml ) :
 						// Use emifree_get_lang() (URL-based detection)

@@ -15,7 +15,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 if ( ! defined( 'EMIFREE_THEME_VERSION' ) ) {
-	define( 'EMIFREE_THEME_VERSION', '1.8.24' );
+	define( 'EMIFREE_THEME_VERSION', '1.8.28' );
 }
 
 // Virtual-route version for the per-product long-form landing pages
@@ -28,7 +28,7 @@ if ( ! defined( 'EMIFREE_THEME_VERSION' ) ) {
 // bumped it to '2'; adding the Dust EN+DE pair on 2026-10-14 bumped
 // it to '3'.
 if ( ! defined( 'EMIFREE_PRODUCT_ROUTES_VERSION' ) ) {
-	define( 'EMIFREE_PRODUCT_ROUTES_VERSION', '3' );
+	define( 'EMIFREE_PRODUCT_ROUTES_VERSION', '5' );
 }
 
 // Virtual-route version for the Knowledge hub sub-section landings
@@ -57,7 +57,7 @@ if ( ! defined( 'EMIFREE_PRODUCT_ROUTES_VERSION' ) ) {
 //         homepage since the post-dispatcher's tool whitelist
 //         doesn't list HEPA.
 if ( ! defined( 'EMIFREE_KNOWLEDGE_ROUTES_VERSION' ) ) {
-	define( 'EMIFREE_KNOWLEDGE_ROUTES_VERSION', '3' );
+	define( 'EMIFREE_KNOWLEDGE_ROUTES_VERSION', '5' );
 }
 
 // i18n.php shim, kept so the English section templates continue to
@@ -271,8 +271,14 @@ function emifree_get_lang() {
 	if ( '' !== $emifree_home && 0 === strpos( $emifree_uri, $emifree_home ) ) {
 		$emifree_uri = substr( $emifree_uri, strlen( $emifree_home ) );
 	}
+	// Exact prefixes, in the order the trees are checked. '/es' before
+	// '/en' would be ambiguous ('/es' starts with '/e'), so the match
+	// is exact on the segment boundary.
 	if ( '/de' === $emifree_uri || 0 === strpos( $emifree_uri, '/de/' ) ) {
 		return 'de';
+	}
+	if ( '/es' === $emifree_uri || 0 === strpos( $emifree_uri, '/es/' ) ) {
+		return 'es';
 	}
 	if ( '/en' === $emifree_uri || 0 === strpos( $emifree_uri, '/en/' ) ) {
 		return 'en';
@@ -281,7 +287,67 @@ function emifree_get_lang() {
 		return 'en';
 	}
 	$emifree_raw = strtolower( sanitize_text_field( wp_unslash( $_COOKIE['emifree_lang'] ) ) );
-	return in_array( $emifree_raw, array( 'en', 'de' ), true ) ? $emifree_raw : 'en';
+	return in_array( $emifree_raw, array( 'en', 'de', 'es' ), true ) ? $emifree_raw : 'en';
+}
+
+/**
+ * The languages this site ships, with the metadata each one needs.
+ *
+ * Single source of truth for the language switcher, the hreflang
+ * clusters, the sitemap and the llms.txt summary — so adding a language
+ * means adding one row here, not editing five lists.
+ *
+ * The Spanish entry carries the hreflang variants for the whole
+ * Spanish-speaking world: one /es/ tree serves Spain and Latin
+ * America alike, so es-ES, es-419, es-MX and es-AR all point at it.
+ *
+ * @return array code => [ code, name, locale, og_locale, hreflang[] ]
+ */
+function emifree_supported_langs() {
+	return array(
+		'en' => array(
+			'code'      => 'EN',
+			'name'      => 'English',
+			'locale'    => 'en_US',
+			'og_locale' => 'en_US',
+			'hreflang'  => array( 'en' ),
+		),
+		'de' => array(
+			'code'      => 'DE',
+			'name'      => 'Deutsch',
+			'locale'    => 'de_DE',
+			'og_locale' => 'de_DE',
+			'hreflang'  => array( 'de' ),
+		),
+		'es' => array(
+			'code'      => 'ES',
+			'name'      => 'Español',
+			'locale'    => 'es_ES',
+			'og_locale' => 'es_ES',
+			// One /es/ tree serves the whole Spanish-speaking world, so
+			// the regional variants all resolve to it.
+			'hreflang'  => array( 'es-ES', 'es-419', 'es-MX', 'es-AR' ),
+		),
+	);
+}
+
+/**
+ * The path prefix a language's tree lives under ('' for the default).
+ *
+ * The English tree is the bare one (/blog/, /knowledge/...), German is
+ * /de/, Spanish is /es/.
+ *
+ * @param string $lang Language code.
+ * @return string
+ */
+function emifree_lang_prefix( $lang ) {
+	if ( 'de' === $lang ) {
+		return '/de';
+	}
+	if ( 'es' === $lang ) {
+		return '/es';
+	}
+	return '';
 }
 
 /**
@@ -417,7 +483,12 @@ add_theme_support( 'post-thumbnails' );
  */
 function emifree_filter_language_attributes( $emifree_output ) {
 	$emifree_lang_code = function_exists( 'emifree_get_lang' ) ? emifree_get_lang() : 'en';
-	$emifree_full_locale = ( 'de' === $emifree_lang_code ) ? 'de' : 'en-US';
+	$emifree_full_locale = 'en-US';
+	if ( 'de' === $emifree_lang_code ) {
+		$emifree_full_locale = 'de';
+	} elseif ( 'es' === $emifree_lang_code ) {
+		$emifree_full_locale = 'es';
+	}
 	// WP's language_attributes() returns a string that starts with
 	// lang="..." (no leading space), match both that and the
 	// " lang=..." form so a future WP version adding dir="ltr" or
@@ -560,6 +631,23 @@ function emifree_register_legal_routes() {
 	add_rewrite_rule(
 		'^de/agb/?$',
 		'index.php?emifree_legal=agb&emifree_lang=de',
+		'top'
+	);
+	// Spanish (es) legal routes, added with the Spanish tree:
+	// aviso-legal, privacidad, terminos.
+	add_rewrite_rule(
+		'^es/aviso-legal/?$',
+		'index.php?emifree_legal=aviso-legal&emifree_lang=es',
+		'top'
+	);
+	add_rewrite_rule(
+		'^es/privacidad/?$',
+		'index.php?emifree_legal=privacidad&emifree_lang=es',
+		'top'
+	);
+	add_rewrite_rule(
+		'^es/terminos/?$',
+		'index.php?emifree_legal=terminos&emifree_lang=es',
 		'top'
 	);
 }
@@ -712,6 +800,10 @@ function emifree_route_legal_template() {
 		// German
 		'datenschutz' => 'page-de-datenschutz.php',
 		'agb'         => 'page-de-agb.php',
+		// Spanish
+		'aviso-legal' => 'page-es-aviso-legal.php',
+		'privacidad'  => 'page-es-privacidad.php',
+		'terminos'    => 'page-es-terminos.php',
 	);
 	// German Impressum uses the same slug as English (just /de/impressum/).
 	if ( 'de' === $emifree_lang && 'impressum' === $emifree_slug ) {
@@ -865,6 +957,19 @@ function emifree_register_blog_route() {
 		'index.php?emifree_blog=post&emifree_blog_slug=$matches[1]&emifree_blog_lang=de',
 		'top'
 	);
+	// Spanish (es) blog routes. The slugs mirror the English ones, the
+	// same way the German tree does — the post bodies are translated,
+	// the URLs stay stable so the inbound links keep working.
+	add_rewrite_rule(
+		'^es/blog/?$',
+		'index.php?emifree_blog=index&emifree_blog_lang=es',
+		'top'
+	);
+	add_rewrite_rule(
+		'^es/blog/([^/]+)/?$',
+		'index.php?emifree_blog=post&emifree_blog_slug=$matches[1]&emifree_blog_lang=es',
+		'top'
+	);
 }
 add_action( 'init', 'emifree_register_blog_route' );
 
@@ -893,6 +998,11 @@ function emifree_register_homepage_lang_route() {
 		'index.php?emifree_homepage_lang=en',
 		'top'
 	);
+	add_rewrite_rule(
+		'^es/?$',
+		'index.php?emifree_homepage_lang=es',
+		'top'
+	);
 }
 add_action( 'init', 'emifree_register_homepage_lang_route' );
 
@@ -916,6 +1026,8 @@ function emifree_route_homepage_lang_template() {
 	$emifree_lang = get_query_var( 'emifree_homepage_lang' );
 	if ( 'de' === $emifree_lang ) {
 		$emifree_target = locate_template( 'front-page-de.php' );
+	} elseif ( 'es' === $emifree_lang ) {
+		$emifree_target = locate_template( 'front-page-es.php' );
 	} elseif ( 'en' === $emifree_lang ) {
 		$emifree_target = locate_template( 'front-page.php' );
 	} else {
@@ -937,18 +1049,18 @@ function emifree_route_homepage_lang_template() {
 add_action( 'template_redirect', 'emifree_route_homepage_lang_template' );
 
 /**
- * Language-aware Header dispatcher.
+ * Language-aware Header dispatcher (historical, currently a no-op).
  *
- * When the active language is German (emifree_lang cookie = 'de'),
- * every page that loads header.php via get_header() should instead
- * load header-de.php. We do this at template_include time by mapping
- * the resolved template to the German sibling.
+ * This used to swap header.php for header-de.php at template_include
+ * time. It never worked: `template_include` carries the PAGE template
+ * (front-page-de.php, page-blog-de.php, …), so the basename check for
+ * "header.php" never matched and all three language trees rendered the
+ * English header.
  *
- * This avoids needing to modify every page template to call
- * get_header('de'), the dispatcher does it once, globally.
- *
- * Note: header-de.php is provided by the user (data file mirror of
- * header.php with German strings).
+ * The live path is the delegation at the top of header.php, which
+ * includes header-de.php / header-es.php directly. The filter is kept
+ * as a safety net: should a future template pass header.php itself
+ * through template_include, the swap still happens.
  */
 function emifree_route_de_header_template( $template ) {
 	if ( 'de' !== emifree_get_lang() ) {
@@ -1372,17 +1484,18 @@ add_action( 'template_redirect', 'emifree_maybe_redirect_legacy_url', 1 );
  * Which language does this browser ask for?
  *
  * Reads the Accept-Language header the browser already sends with every
- * request and returns 'de' or 'en'. No geo lookup, no third-party
+ * request and returns 'de', 'es' or 'en'. No geo lookup, no third-party
  * service, no IP address stored: the header is a language preference,
  * not an identifier.
  *
  * Parsed the way the RFC says: the entries are split on ',', each may
  * carry a ';q=' weight, and the highest weighted tag wins. A tag of
- * 'de' or 'de-<region>' (de-DE, de-AT, de-CH) means German; anything
- * else means English, because the site has no third language and
- * English is the declared x-default in the hreflang cluster.
+ * 'de' or 'de-<region>' (de-DE, de-AT, de-CH) means German, 'es' or
+ * 'es-<region>' (es-ES, es-MX, es-419) means Spanish; anything else
+ * means English, because English is the declared x-default in the
+ * hreflang cluster.
  *
- * @return string 'de' or 'en'.
+ * @return string 'de', 'es' or 'en'.
  */
 function emifree_language_from_accept_language_header() {
 	$emifree_header = isset( $_SERVER['HTTP_ACCEPT_LANGUAGE'] ) ? (string) wp_unslash( $_SERVER['HTTP_ACCEPT_LANGUAGE'] ) : '';
@@ -1421,6 +1534,9 @@ function emifree_language_from_accept_language_header() {
 	$emifree_top = $emifree_tags[0]['tag'];
 	if ( 'de' === $emifree_top || 0 === strpos( $emifree_top, 'de-' ) ) {
 		return 'de';
+	}
+	if ( 'es' === $emifree_top || 0 === strpos( $emifree_top, 'es-' ) ) {
+		return 'es';
 	}
 	return 'en';
 }
@@ -1484,7 +1600,7 @@ function emifree_maybe_redirect_home_by_language() {
 	$emifree_target_lang = '';
 	if ( isset( $_COOKIE['emifree_lang'] ) ) {
 		$emifree_cookie = strtolower( sanitize_text_field( wp_unslash( $_COOKIE['emifree_lang'] ) ) );
-		if ( in_array( $emifree_cookie, array( 'en', 'de' ), true ) ) {
+		if ( in_array( $emifree_cookie, array( 'en', 'de', 'es' ), true ) ) {
 			$emifree_target_lang = $emifree_cookie;
 		}
 	}
@@ -1531,6 +1647,8 @@ function emifree_maybe_set_lang_cookie() {
 		$emifree_lang = 'en';
 	} elseif ( '/de' === $emifree_uri || 0 === strpos( $emifree_uri, '/de/' ) ) {
 		$emifree_lang = 'de';
+	} elseif ( '/es' === $emifree_uri || 0 === strpos( $emifree_uri, '/es/' ) ) {
+		$emifree_lang = 'es';
 	}
 	if ( '' === $emifree_lang ) {
 		return;
@@ -1568,11 +1686,12 @@ function emifree_route_blog_template() {
 		return;
 	}
 	$emifree_is_de = ( 'de' === get_query_var( 'emifree_blog_lang' ) );
+	$emifree_is_es = ( 'es' === get_query_var( 'emifree_blog_lang' ) );
 
 	if ( 'index' === $emifree_blog_mode ) {
-		$emifree_template_name = $emifree_is_de ? 'page-blog-de.php' : 'page-blog.php';
+		$emifree_template_name = $emifree_is_de ? 'page-blog-de.php' : ( $emifree_is_es ? 'page-blog-es.php' : 'page-blog.php' );
 	} elseif ( 'post' === $emifree_blog_mode ) {
-		$emifree_template_name = $emifree_is_de ? 'page-blog-post-de.php' : 'page-blog-post.php';
+		$emifree_template_name = $emifree_is_de ? 'page-blog-post-de.php' : ( $emifree_is_es ? 'page-blog-post-es.php' : 'page-blog-post.php' );
 	} else {
 		return;
 	}
@@ -1765,6 +1884,62 @@ function emifree_register_knowledge_route() {
 		'index.php?emifree_knowledge=subsection&emifree_knowledge_slug=hepa-filter-cnc-industrielle-werkstaetten&emifree_knowledge_lang=de',
 		'top'
 	);
+
+	// Spanish (es) knowledge routes. The hub slug is "conocimiento"; the
+	// sub-pages carry Spanish slugs (perspectivas, sobre-nosotros,
+	// descargas, calculadoras, calculadora-conductos,
+	// calculadora-perdida-presion) and the HEPA article mirrors the
+	// slug shape of its EN/DE siblings.
+	//
+	// The specific rules are registered before the catch-all below and
+	// additionally excluded from it with a negative lookahead, the same
+	// belt-and-braces the German tree uses.
+	add_rewrite_rule(
+		'^es/conocimiento/?$',
+		'index.php?emifree_knowledge=index&emifree_knowledge_lang=es',
+		'top'
+	);
+	add_rewrite_rule(
+		'^es/conocimiento/perspectivas/?$',
+		'index.php?emifree_knowledge=subsection&emifree_knowledge_slug=perspectivas&emifree_knowledge_lang=es',
+		'top'
+	);
+	add_rewrite_rule(
+		'^es/conocimiento/sobre-nosotros/?$',
+		'index.php?emifree_knowledge=subsection&emifree_knowledge_slug=sobre-nosotros&emifree_knowledge_lang=es',
+		'top'
+	);
+	add_rewrite_rule(
+		'^es/conocimiento/descargas/?$',
+		'index.php?emifree_knowledge=subsection&emifree_knowledge_slug=descargas&emifree_knowledge_lang=es',
+		'top'
+	);
+	add_rewrite_rule(
+		'^es/conocimiento/calculadoras/?$',
+		'index.php?emifree_knowledge=subsection&emifree_knowledge_slug=calculadoras&emifree_knowledge_lang=es',
+		'top'
+	);
+	add_rewrite_rule(
+		'^es/conocimiento/filtros-hepa-cnc-talleres-industriales/?$',
+		'index.php?emifree_knowledge=subsection&emifree_knowledge_slug=filtros-hepa-cnc-talleres-industriales&emifree_knowledge_lang=es',
+		'top'
+	);
+	add_rewrite_rule(
+		'^es/conocimiento/calculadora-conductos/?$',
+		'index.php?emifree_knowledge=post&emifree_knowledge_slug=calculadora-conductos&emifree_knowledge_lang=es',
+		'top'
+	);
+	add_rewrite_rule(
+		'^es/conocimiento/calculadora-perdida-presion/?$',
+		'index.php?emifree_knowledge=post&emifree_knowledge_slug=calculadora-perdida-presion&emifree_knowledge_lang=es',
+		'top'
+	);
+	// Catch-all for any other tool slug in the Spanish tree.
+	add_rewrite_rule(
+		'^es/conocimiento/(?!perspectivas$|sobre-nosotros$|descargas$|calculadoras$|calculadora-conductos$|calculadora-perdida-presion$|filtros-hepa-cnc-talleres-industriales$)([^/]+)/?$',
+		'index.php?emifree_knowledge=post&emifree_knowledge_slug=$matches[1]&emifree_knowledge_lang=es',
+		'top'
+	);
 }
 add_action( 'init', 'emifree_register_knowledge_route' );
 
@@ -1805,35 +1980,43 @@ function emifree_route_knowledge_template() {
 		return;
 	}
 	$emifree_is_de = ( 'de' === get_query_var( 'emifree_knowledge_lang' ) );
+	$emifree_is_es = ( 'es' === get_query_var( 'emifree_knowledge_lang' ) );
 
 	if ( 'index' === $emifree_knowledge_mode ) {
-		$emifree_template_name = $emifree_is_de ? 'page-knowledge-de.php' : 'page-knowledge.php';
+		$emifree_template_name = $emifree_is_de ? 'page-knowledge-de.php' : ( $emifree_is_es ? 'page-knowledge-es.php' : 'page-knowledge.php' );
 	} elseif ( 'subsection' === $emifree_knowledge_mode ) {
 		// SEO-dedicated sub-pages: each Knowledge hub tab now has its
 		// own crawlable URL (insights / about / downloads / tools).
 		// Whitelist the slug set so an unknown subsection falls
 		// through to WP's 404 rather than rendering empty markup.
 		// DE twin of "about" uses the slug "ueber-uns" (ASCII-safe).
+		// Each entry is [ en, de, es ].
 		$emifree_subsection_templates = array(
-			'insights'  => array( 'page-knowledge-insights.php',  'page-knowledge-insights-de.php' ),
-			'about'     => array( 'page-knowledge-about.php',     'page-knowledge-about-de.php' ),
-			'downloads' => array( 'page-knowledge-downloads.php', 'page-knowledge-downloads-de.php' ),
-			'tools'     => array( 'page-knowledge-tools.php',     'page-knowledge-tools-de.php' ),
+			'insights'  => array( 'page-knowledge-insights.php',  'page-knowledge-insights-de.php',  'page-knowledge-insights-es.php' ),
+			'about'     => array( 'page-knowledge-about.php',     'page-knowledge-about-de.php',     'page-knowledge-about-es.php' ),
+			'downloads' => array( 'page-knowledge-downloads.php', 'page-knowledge-downloads-de.php', 'page-knowledge-downloads-es.php' ),
+			'tools'     => array( 'page-knowledge-tools.php',     'page-knowledge-tools-de.php',     'page-knowledge-tools-es.php' ),
 			// DE-side alias: 'about' is the URL the German nav uses
 			// as /de/wissen/ueber-uns/, mapped to the same template.
-			'ueber-uns' => array( 'page-knowledge-about.php',     'page-knowledge-about-de.php' ),
-			// HEPA filter article, EN + DE share the same template
-			// pair with a per-language slug. The principal hero's
-			// "HEPA filter" chip points at these URLs.
-			'hepa-filters-cnc-industrial-workshops'     => array( 'page-hepa-filters.php', 'page-hepa-filters-de.php' ),
-			'hepa-filter-cnc-industrielle-werkstaetten' => array( 'page-hepa-filters.php', 'page-hepa-filters-de.php' ),
+			'ueber-uns' => array( 'page-knowledge-about.php',     'page-knowledge-about-de.php',     'page-knowledge-about-es.php' ),
+			// ES-side slugs, mapped to the same templates.
+			'perspectivas'   => array( 'page-knowledge-insights.php', 'page-knowledge-insights-de.php', 'page-knowledge-insights-es.php' ),
+			'sobre-nosotros' => array( 'page-knowledge-about.php',  'page-knowledge-about-de.php',     'page-knowledge-about-es.php' ),
+			'descargas'     => array( 'page-knowledge-downloads.php', 'page-knowledge-downloads-de.php', 'page-knowledge-downloads-es.php' ),
+			'calculadoras'  => array( 'page-knowledge-tools.php',     'page-knowledge-tools-de.php',     'page-knowledge-tools-es.php' ),
+			// HEPA filter article, EN + DE + ES share the same
+			// template triple with a per-language slug. The principal
+			// hero's "HEPA filter" chip points at these URLs.
+			'hepa-filters-cnc-industrial-workshops'     => array( 'page-hepa-filters.php', 'page-hepa-filters-de.php', 'page-hepa-filters-es.php' ),
+			'hepa-filter-cnc-industrielle-werkstaetten' => array( 'page-hepa-filters.php', 'page-hepa-filters-de.php', 'page-hepa-filters-es.php' ),
+			'filtros-hepa-cnc-talleres-industriales'    => array( 'page-hepa-filters.php', 'page-hepa-filters-de.php', 'page-hepa-filters-es.php' ),
 		);
 		$emifree_subsection_slug = get_query_var( 'emifree_knowledge_slug' );
 		if ( ! isset( $emifree_subsection_templates[ $emifree_subsection_slug ] ) ) {
 			return;
 		}
 		$emifree_pair            = $emifree_subsection_templates[ $emifree_subsection_slug ];
-		$emifree_template_name   = $emifree_is_de ? $emifree_pair[1] : $emifree_pair[0];
+		$emifree_template_name   = $emifree_is_de ? $emifree_pair[1] : ( $emifree_is_es ? $emifree_pair[2] : $emifree_pair[0] );
 	} elseif ( 'post' === $emifree_knowledge_mode ) {
 		// Per-slug dispatch. The rewrite rules above already accept
 		// any non-slash string as the slug; this map picks the
@@ -1842,22 +2025,26 @@ function emifree_route_knowledge_template() {
 		// ($emifree_known_tools) provide a second layer of 404
 		// defense with friendlier "Tool not found" copy.
 		$emifree_knowledge_slug = get_query_var( 'emifree_knowledge_slug' );
+		// Each entry is [ en, de, es ].
 		$emifree_tool_templates = array(
-			'ductulator'    => array( 'page-knowledge-ductulator.php', 'page-knowledge-ductulator-de.php' ),
+			'ductulator'    => array( 'page-knowledge-ductulator.php', 'page-knowledge-ductulator-de.php', 'page-knowledge-ductulator-es.php' ),
 			// Legacy slugs kept for 301 compatibility (see
 			// emifree_legacy_redirect_map below). Both redirect to
 			// the new keyword-rich canonical slugs.
-			'pressure-drop' => array( 'page-knowledge-pressure-drop.php', 'page-knowledge-druckverlust-de.php' ),
-			'druckverlust'  => array( 'page-knowledge-pressure-drop.php', 'page-knowledge-druckverlust-de.php' ),
+			'pressure-drop' => array( 'page-knowledge-pressure-drop.php', 'page-knowledge-druckverlust-de.php', 'page-knowledge-druckverlust-es.php' ),
+			'druckverlust'  => array( 'page-knowledge-pressure-drop.php', 'page-knowledge-druckverlust-de.php', 'page-knowledge-druckverlust-es.php' ),
 			// New SEO-targeted canonical slugs, keyword in URL.
-			'air-pressure-loss-calculator' => array( 'page-knowledge-pressure-drop.php', 'page-knowledge-druckverlust-de.php' ),
-			'luftdruckverlust-rechner'     => array( 'page-knowledge-pressure-drop.php', 'page-knowledge-druckverlust-de.php' ),
+			'air-pressure-loss-calculator' => array( 'page-knowledge-pressure-drop.php', 'page-knowledge-druckverlust-de.php', 'page-knowledge-druckverlust-es.php' ),
+			'luftdruckverlust-rechner'     => array( 'page-knowledge-pressure-drop.php', 'page-knowledge-druckverlust-de.php', 'page-knowledge-druckverlust-es.php' ),
+			// Spanish slugs.
+			'calculadora-conductos'       => array( 'page-knowledge-ductulator.php', 'page-knowledge-ductulator-de.php', 'page-knowledge-ductulator-es.php' ),
+			'calculadora-perdida-presion' => array( 'page-knowledge-pressure-drop.php', 'page-knowledge-druckverlust-de.php', 'page-knowledge-druckverlust-es.php' ),
 		);
 		if ( ! isset( $emifree_tool_templates[ $emifree_knowledge_slug ] ) ) {
 			return;
 		}
 		$emifree_pair = $emifree_tool_templates[ $emifree_knowledge_slug ];
-		$emifree_template_name = $emifree_is_de ? $emifree_pair[1] : $emifree_pair[0];
+		$emifree_template_name = $emifree_is_de ? $emifree_pair[1] : ( $emifree_is_es ? $emifree_pair[2] : $emifree_pair[0] );
 	} else {
 		return;
 	}
@@ -1908,7 +2095,10 @@ function emifree_enqueue_section_script( $emifree_section_slug ) {
 	if ( 'products' === $emifree_section_slug && function_exists( 'emifree_get_lang' ) ) {
 		$emifree_prefill_en = "I would like a quote for {product}.\n\n";
 		$emifree_prefill_de = "Ich möchte ein Angebot für {product} anfordern.\n\n";
-		$emifree_prefill    = 'de' === emifree_get_lang() ? $emifree_prefill_de : $emifree_prefill_en;
+		$emifree_prefill_es = "Me gustaría recibir un presupuesto para {product}.\n\n";
+		$emifree_prefill    = 'de' === emifree_get_lang()
+			? $emifree_prefill_de
+			: ( 'es' === emifree_get_lang() ? $emifree_prefill_es : $emifree_prefill_en );
 		wp_localize_script(
 			$emifree_section_handle,
 			'emifreeProducts',

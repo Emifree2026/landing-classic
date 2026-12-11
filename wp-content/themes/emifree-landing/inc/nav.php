@@ -53,6 +53,17 @@ if ( ! function_exists( 'emifree_nav_items' ) ) :
 		// Exact prefix: '/de' or '/de/...'. A loose '/de' match would
 		// treat a path like '/debug/' as the German tree.
 		$emifree_is_de = ( '/de' === $emifree_uri || 0 === strpos( $emifree_uri, '/de/' ) );
+		$emifree_is_es = ( '/es' === $emifree_uri || 0 === strpos( $emifree_uri, '/es/' ) );
+
+		if ( $emifree_is_es ) {
+			return array(
+				array( 'label' => 'Productos',     'href' => home_url( '/es/#products' ) ),
+				array( 'label' => 'Aplicaciones', 'href' => home_url( '/es/#applications' ) ),
+				array( 'label' => 'Conocimiento', 'href' => home_url( '/es/#knowledge' ) ),
+				array( 'label' => 'Tecnología',   'href' => home_url( '/es/#technology' ) ),
+				array( 'label' => 'Contacto',     'href' => home_url( '/es/#contact' ) ),
+			);
+		}
 
 		if ( $emifree_is_de ) {
 			return array(

@@ -40,7 +40,42 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 if ( ! defined( 'EMIFREE_PUBLIC_ASSET_VER' ) ) {
-	define( 'EMIFREE_PUBLIC_ASSET_VER', '1' );
+	/**
+	 * The token that replaces every `?ver=` in an enqueued asset URL.
+	 *
+	 * It has TWO jobs, and before 2026-12-10 it only did the second:
+	 *
+	 *   1. It must CHANGE whenever the assets change. A constant token
+	 *      means the asset URL never changes, so a returning visitor
+	 *      keeps the previous release's CSS/JS in their cache and never
+	 *      sees the update. That is not hypothetical: on production the
+	 *      skyscraper banner rendered at its natural 902x1204 px for
+	 *      every visitor still holding the previous main.css, because
+	 *      `main.css?ver=1` never changed. The whole release was
+	 *      invisible to returning visitors.
+	 *
+	 *   2. It must NOT be the theme or plugin version — that is the
+	 *      fingerprint this file exists to remove.
+	 *
+	 * So it is a hash of the theme version AND the build time of the
+	 * stylesheet, truncated to 10 hex characters. Every deploy changes
+	 * it (the version is bumped for every upload — WordPress refuses
+	 * an upload whose version is not newer — and the stylesheet is
+	 * rewritten), and it reveals neither the version nor the timestamp:
+	 * 10 hex characters of SHA-256 cannot be reversed into either.
+	 *
+	 * @var string $emifree_asset_ver_source The hash input.
+	 */
+	// get_stylesheet_directory(), NOT get_theme_root(): on a single-theme
+	// install get_theme_root() resolves to the shared wp-content/themes
+	// directory rather than to this theme's own folder, so the path
+	// would not exist and filemtime() would silently return false (which
+	// is what made the token constant in the first place).
+	$emifree_asset_css   = get_stylesheet_directory() . '/assets/css/main.css';
+	$emifree_asset_mtime = @filemtime( $emifree_asset_css );
+	$emifree_asset_ver_source = ( defined( 'EMIFREE_THEME_VERSION' ) ? EMIFREE_THEME_VERSION : '0' )
+		. '|' . ( false === $emifree_asset_mtime ? '' : (string) $emifree_asset_mtime );
+	define( 'EMIFREE_PUBLIC_ASSET_VER', substr( hash( 'sha256', $emifree_asset_ver_source ), 0, 10 ) );
 }
 
 /**

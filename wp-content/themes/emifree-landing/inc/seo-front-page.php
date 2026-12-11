@@ -70,7 +70,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  * @param string $emifree_lang 'en' or 'de'.
  */
 function emifree_seo_front_page( $emifree_lang = 'en' ) {
-	$emifree_lang = ( 'de' === $emifree_lang ) ? 'de' : 'en';
+	$emifree_lang = in_array( $emifree_lang, array( 'de', 'es' ), true ) ? $emifree_lang : 'en';
 
 	$emifree_strings = emifree_seo_front_page_strings( $emifree_lang );
 	$emifree_schemas = emifree_seo_front_page_schemas( $emifree_lang );
@@ -117,13 +117,16 @@ function emifree_seo_front_page( $emifree_lang = 'en' ) {
 			// Canonical.
 			echo '<link rel="canonical" href="' . esc_attr( $s['url'] ) . "\">\n";
 
-			// hreflang, emit self + sibling + x-default. The spec
-			// (Google's "Localized versions" docs) requires all three
-			// on each page; the x-default points at the canonical
-			// default-locale URL, which is /en/ for this site.
+			// hreflang, emit self + every alternate + x-default. The spec
+			// (Google's "Localized versions" docs) requires all of them
+			// on each page, reciprocated across the cluster; the x-default
+			// points at the canonical default-locale URL, which is /en/
+			// for this site.
 			echo '<link rel="alternate" hreflang="x-default" href="' . esc_attr( $s['hreflang_x_default'] ) . "\">\n";
 			echo '<link rel="alternate" hreflang="' . esc_attr( $s['hreflang_self_lang'] ) . '" href="' . esc_attr( $s['hreflang_self_href'] ) . "\">\n";
-			echo '<link rel="alternate" hreflang="' . esc_attr( $s['hreflang_alt_lang'] ) . '" href="' . esc_attr( $s['hreflang_alt_href'] ) . "\">\n";
+			foreach ( (array) $s['hreflang_alternates'] as $emifree_alt_lang => $emifree_alt_href ) {
+				echo '<link rel="alternate" hreflang="' . esc_attr( $emifree_alt_lang ) . '" href="' . esc_attr( $emifree_alt_href ) . "\">\n";
+			}
 
 			// JSON-LD schemas, one <script id="..."> per schema so
 			// the Rich Results Test can target each one individually.
@@ -159,6 +162,18 @@ function emifree_seo_front_page( $emifree_lang = 'en' ) {
  * @return array<string,string>
  */
 function emifree_seo_front_page_strings( $emifree_lang ) {
+	// The Spanish tree serves the whole Spanish-speaking world, so the
+	// cluster lists the four regional variants next to the generic 'es'.
+	// Every page in the cluster (EN, DE and ES) carries the same list, as
+	// Google's "Localized versions" guidance requires — a page that
+	// declares an alternate must be reciprocated by the alternate.
+	$emifree_es_alternates = array(
+		'es-ES'   => home_url( '/es/' ),
+		'es-419'  => home_url( '/es/' ),
+		'es-MX'   => home_url( '/es/' ),
+		'es-AR'   => home_url( '/es/' ),
+	);
+
 	if ( 'de' === $emifree_lang ) {
 		$emifree_url  = home_url( '/de/' );
 		$emifree_alt  = home_url( '/en/' );
@@ -174,8 +189,35 @@ function emifree_seo_front_page_strings( $emifree_lang ) {
 			'og_locale_alt'         => 'en_US',
 			'hreflang_self_lang'    => 'de',
 			'hreflang_self_href'    => $emifree_url,
-			'hreflang_alt_lang'     => 'en',
-			'hreflang_alt_href'     => $emifree_alt,
+			'hreflang_alternates'   => array_merge(
+				array( 'en' => $emifree_alt ),
+				$emifree_es_alternates
+			),
+			'hreflang_x_default'    => $emifree_xdef,
+		);
+	}
+
+	if ( 'es' === $emifree_lang ) {
+		$emifree_url  = home_url( '/es/' );
+		$emifree_xdef = home_url( '/en/' );
+
+		return array(
+			'title'                 => 'Emifree, Filtración de aire con poco mantenimiento',
+			'description'           => 'Filtración de aire industrial con poco mantenimiento para mecanizado CNC, rectificado y metalistería. Autolimpieza, sin cambio de cartuchos, separación HEPA. Con la confianza de Mercedes-Benz, BMW y Siemens.',
+			'url'                   => $emifree_url,
+			'image'                 => get_template_directory_uri() . '/assets/emilogo.png',
+			'image_alt'             => 'Emifree, filtración de aire industrial',
+			'og_locale'             => 'es_ES',
+			'og_locale_alt'         => 'en_US',
+			'hreflang_self_lang'    => 'es',
+			'hreflang_self_href'    => $emifree_url,
+			'hreflang_alternates'   => array_merge(
+				array(
+					'en' => home_url( '/en/' ),
+					'de' => home_url( '/de/' ),
+				),
+				$emifree_es_alternates
+			),
 			'hreflang_x_default'    => $emifree_xdef,
 		);
 	}
@@ -194,8 +236,10 @@ function emifree_seo_front_page_strings( $emifree_lang ) {
 		'og_locale_alt'         => 'de_DE',
 		'hreflang_self_lang'    => 'en',
 		'hreflang_self_href'    => $emifree_url,
-		'hreflang_alt_lang'     => 'de',
-		'hreflang_alt_href'     => $emifree_alt,
+		'hreflang_alternates'   => array_merge(
+			array( 'de' => $emifree_alt ),
+			$emifree_es_alternates
+		),
 		'hreflang_x_default'    => $emifree_xdef,
 	);
 }

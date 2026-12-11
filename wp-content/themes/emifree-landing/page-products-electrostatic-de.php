@@ -44,7 +44,7 @@ emifree_seo_page_with_breadcrumb(
 	),
 	array(
 		array( 'name' => 'Startseite',             'url' => home_url( '/de/' ) ),
-		array( 'name' => 'Produkte',               'url' => home_url( '/de/#produkte' ) ),
+		array( 'name' => 'Produkte',               'url' => home_url( '/de/#products' ) ),
 		array( 'name' => 'Elektrostatische Filtration', 'url' => $emifree_url_de ),
 	),
 	array(

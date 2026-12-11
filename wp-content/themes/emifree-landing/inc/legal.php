@@ -31,6 +31,8 @@ function emifree_legal_page( $slug, $lang = 'en' ) {
 	switch ( $lang ) {
 		case 'de':
 			return emifree_legal_page_de( $slug );
+		case 'es':
+			return emifree_legal_page_es( $slug );
 		default:
 			return emifree_legal_page_en( $slug );
 	}
@@ -47,6 +49,8 @@ function emifree_legal_page_en( $slug ) {
 				'lang_slug'   => 'impressum',
 				'de_slug'     => 'impressum',
 				'de_url'      => home_url() . '/de/impressum',
+				'es_slug'     => 'aviso-legal',
+				'es_url'      => home_url() . '/es/aviso-legal',
 				'schema'      => array(
 					'@context'      => 'https://schema.org',
 					'@type'         => 'WebPage',
@@ -70,6 +74,8 @@ function emifree_legal_page_en( $slug ) {
 				'lang_slug'   => 'privacy',
 				'de_slug'     => 'datenschutz',
 				'de_url'      => home_url() . '/de/datenschutz',
+				'es_slug'     => 'privacidad',
+				'es_url'      => home_url() . '/es/privacidad',
 				'schema'      => array(
 					'@context'      => 'https://schema.org',
 					'@type'         => 'WebPage',
@@ -93,6 +99,8 @@ function emifree_legal_page_en( $slug ) {
 				'lang_slug'   => 'terms',
 				'de_slug'     => 'agb',
 				'de_url'      => home_url() . '/de/agb',
+				'es_slug'     => 'terminos',
+				'es_url'      => home_url() . '/es/terminos',
 				'schema'      => array(
 					'@context'      => 'https://schema.org',
 					'@type'         => 'WebPage',
@@ -122,6 +130,8 @@ function emifree_legal_page_de( $slug ) {
 				'lang_slug'   => 'impressum',
 				'en_slug'     => 'impressum',
 				'en_url'      => home_url() . '/impressum',
+				'es_slug'     => 'aviso-legal',
+				'es_url'      => home_url() . '/es/aviso-legal',
 				'schema'      => array(
 					'@context'      => 'https://schema.org',
 					'@type'         => 'WebPage',
@@ -145,6 +155,8 @@ function emifree_legal_page_de( $slug ) {
 				'lang_slug'   => 'datenschutz',
 				'en_slug'     => 'privacy',
 				'en_url'      => home_url() . '/privacy',
+				'es_slug'     => 'privacidad',
+				'es_url'      => home_url() . '/es/privacidad',
 				'schema'      => array(
 					'@context'      => 'https://schema.org',
 					'@type'         => 'WebPage',
@@ -168,6 +180,8 @@ function emifree_legal_page_de( $slug ) {
 				'lang_slug'   => 'agb',
 				'en_slug'     => 'terms',
 				'en_url'      => home_url() . '/terms',
+				'es_slug'     => 'terminos',
+				'es_url'      => home_url() . '/es/terminos',
 				'schema'      => array(
 					'@context'      => 'https://schema.org',
 					'@type'         => 'WebPage',
@@ -175,6 +189,111 @@ function emifree_legal_page_de( $slug ) {
 					'url'           => home_url() . '/de/agb',
 					'inLanguage'    => 'de',
 					'description'   => 'Allgemeine Geschäftsbedingungen (AGB) der Emifree GmbH für den B2B-Vertrieb industrieller Filteranlagen. Anwendbares Recht: Bundesrepublik Deutschland. Ausschließlicher Gerichtsstand: Berlin.',
+					'publisher'     => array(
+						'@type' => 'Organization',
+						'name'  => 'Emifree GmbH',
+						'url'   => home_url(),
+					),
+				),
+			);
+	}
+	return null;
+}
+
+/**
+ * Metadaten der spanischen Rechtsseiten (es).
+ *
+ * Twin of emifree_legal_page_de(): same array shape, same keys, same
+ * publisher block. The Spanish tree has its own slugs (aviso-legal,
+ * privacidad, terminos) so the canonical URLs point into /es/.
+ *
+ * Both sibling URLs (en_slug/en_url and de_slug/de_url) are carried
+ * along so the hreflang cluster can be built from one entry — the
+ * Spanish page is the third leg of the same document triple.
+ */
+function emifree_legal_page_es( $slug ) {
+	// Alias-Zuordnung: das spanische Routing kann die spanischen Slugs
+	// (aviso-legal, privacidad, terminos) oder die englischen/deutschen
+	// verwenden. Beide landen auf demselben Eintrag.
+	$emifree_es_alias = array(
+		'impressum'   => 'aviso-legal',
+		'privacy'     => 'privacidad',
+		'terms'       => 'terminos',
+		'datenschutz' => 'privacidad',
+		'agb'         => 'terminos',
+	);
+	if ( isset( $emifree_es_alias[ $slug ] ) ) {
+		$slug = $emifree_es_alias[ $slug ];
+	}
+	switch ( $slug ) {
+		case 'aviso-legal':
+			return array(
+				'title'       => 'Aviso legal · Emifree GmbH',
+				'description' => 'Aviso legal de Emifree GmbH, Berlín, administrador Ingo Wagner, HRB 133977 B, NIF-IVA DE 815286735.',
+				'url'         => home_url() . '/es/aviso-legal',
+				'lang'        => 'es',
+				'lang_slug'   => 'aviso-legal',
+				'en_slug'     => 'impressum',
+				'en_url'      => home_url() . '/impressum',
+				'de_slug'     => 'impressum',
+				'de_url'      => home_url() . '/de/impressum',
+				'schema'      => array(
+					'@context'      => 'https://schema.org',
+					'@type'         => 'WebPage',
+					'name'          => 'Aviso legal',
+					'url'           => home_url() . '/es/aviso-legal',
+					'inLanguage'    => 'es-ES',
+					'description'   => 'Aviso legal de Emifree GmbH, Berlín, administrador Ingo Wagner, HRB 133977 B, NIF-IVA DE 815286735.',
+					'publisher'     => array(
+						'@type' => 'Organization',
+						'name'  => 'Emifree GmbH',
+						'url'   => home_url(),
+					),
+				),
+			);
+		case 'privacidad':
+			return array(
+				'title'       => 'Privacidad · Emifree GmbH',
+				'description' => 'Política de privacidad de Emifree GmbH: información conforme al RGPD sobre la recogida, el tratamiento y el almacenamiento de datos personales, así como sobre sus derechos como interesado.',
+				'url'         => home_url() . '/es/privacidad',
+				'lang'        => 'es',
+				'lang_slug'   => 'privacidad',
+				'en_slug'     => 'privacy',
+				'en_url'      => home_url() . '/privacy',
+				'de_slug'     => 'datenschutz',
+				'de_url'      => home_url() . '/de/datenschutz',
+				'schema'      => array(
+					'@context'      => 'https://schema.org',
+					'@type'         => 'WebPage',
+					'name'          => 'Privacidad',
+					'url'           => home_url() . '/es/privacidad',
+					'inLanguage'    => 'es-ES',
+					'description'   => 'Política de privacidad de Emifree GmbH: información conforme al RGPD sobre la recogida, el tratamiento y el almacenamiento de datos personales, así como sobre sus derechos como interesado.',
+					'publisher'     => array(
+						'@type' => 'Organization',
+						'name'  => 'Emifree GmbH',
+						'url'   => home_url(),
+					),
+				),
+			);
+		case 'terminos':
+			return array(
+				'title'       => 'Términos y condiciones · Emifree GmbH',
+				'description' => 'Términos y condiciones (AGB) de Emifree GmbH para la venta B2B de sistemas de filtración de aire industrial. Legislación aplicable: República Federal de Alemania. Fuero judicial exclusivo: Berlín.',
+				'url'         => home_url() . '/es/terminos',
+				'lang'        => 'es',
+				'lang_slug'   => 'terminos',
+				'en_slug'     => 'terms',
+				'en_url'      => home_url() . '/terms',
+				'de_slug'     => 'agb',
+				'de_url'      => home_url() . '/de/agb',
+				'schema'      => array(
+					'@context'      => 'https://schema.org',
+					'@type'         => 'WebPage',
+					'name'          => 'Términos y condiciones',
+					'url'           => home_url() . '/es/terminos',
+					'inLanguage'    => 'es-ES',
+					'description'   => 'Términos y condiciones (AGB) de Emifree GmbH para la venta B2B de sistemas de filtración de aire industrial. Legislación aplicable: República Federal de Alemania. Fuero judicial exclusivo: Berlín.',
 					'publisher'     => array(
 						'@type' => 'Organization',
 						'name'  => 'Emifree GmbH',
@@ -201,6 +320,10 @@ function emifree_render_legal_body( $slug, $lang = 'en' ) {
 		'terms'     => 'terms',
 		'datenschutz' => 'privacy_policy',
 		'agb'         => 'terms',
+		// Spanish slugs (the /es/ tree uses its own page names).
+		'aviso-legal' => 'impressum',
+		'privacidad'  => 'privacy_policy',
+		'terminos'    => 'terms',
 	);
 	$base = isset( $map[ $slug ] ) ? $map[ $slug ] : $slug;
 	$md_file = get_template_directory() . '/assets/Legal/' . $base . '_' . $lang . '.md';

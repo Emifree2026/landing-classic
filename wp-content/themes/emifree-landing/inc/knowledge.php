@@ -202,7 +202,7 @@ if ( ! function_exists( 'emifree_catalog_pdfs' ) ) :
 				'url'       => $emifree_catalog_uri . 'emifree_EARIA_1000_electrostatic_brochure_EN_2026.pdf',
 			),
 			array(
-				'name'      => 'EARIA 1000 Produktbroschüre — 2026',
+				'name'      => 'EARIA 1000 Product Brochure — 2026',
 				'filename'  => 'emifree_EARIA_1000_Elektrostatische_Filtration_Broschuere_DE.pdf',
 				'size'      => '5.2 MB',
 				'lang'      => 'DE',
@@ -517,7 +517,7 @@ if ( ! function_exists( 'emifree_query_cpt_blog_post_by_slug' ) ) :
 	 * touch the global $wp_query.
 	 *
 	 * @param string $emifree_slug Post slug.
-	 * @param string $emifree_required_lang Optional 'en'|'de' filter.
+	 * @param string $emifree_required_lang Optional 'en'|'de'|'es' filter.
 	 * @return WP_Post|null
 	 */
 	function emifree_query_cpt_blog_post_by_slug( $emifree_slug, $emifree_required_lang = '' ) {
@@ -526,7 +526,7 @@ if ( ! function_exists( 'emifree_query_cpt_blog_post_by_slug' ) ) :
 		}
 
 		$emifree_required_lang = is_string( $emifree_required_lang ) ? strtolower( $emifree_required_lang ) : '';
-		if ( ! in_array( $emifree_required_lang, array( 'en', 'de' ), true ) ) {
+		if ( ! in_array( $emifree_required_lang, array( 'en', 'de', 'es' ), true ) ) {
 			$emifree_required_lang = '';
 		}
 
@@ -730,6 +730,124 @@ if ( ! function_exists( 'emifree_get_all_blog_posts_merged' ) ) :
 		);
 
 		return $emifree_merged;
+	}
+endif;
+
+if ( ! function_exists( 'emifree_blog_posts_es' ) ) :
+	/**
+	 * Full-metadata ES blog-post array (legacy PHP-array path).
+	 *
+	 * Spanish twin of emifree_blog_posts_de(): same three slugs as the
+	 * EN/DE trees (only the /es/ prefix differs in the URL), the same
+	 * id / date / author / hero_image, and the Spanish title, excerpt,
+	 * category, formatted date and read time.
+	 *
+	 * The bodies live in data/posts/{slug}-es.php and are loaded by the
+	 * Spanish blog shim (page-blog-post-es.php) via
+	 * emifree_get_post_body_html_es().
+	 *
+	 * @return array<slug => post>
+	 */
+	function emifree_blog_posts_es() {
+		return array(
+			'the-strategic-edge-of-clean-air' => array(
+				'id'             => '1',
+				'slug'           => 'the-strategic-edge-of-clean-air',
+				'title'          => 'La ventaja estratégica del aire limpio: por qué la filtración de niebla de aceite de alto rendimiento es imprescindible en el mecanizado moderno',
+				'excerpt'        => 'La filtración industrial de niebla de aceite no es un accesorio, sino una inversión estratégica en la seguridad laboral, la vida útil de los equipos y la eficiencia operativa en entornos de mecanizado de alta precisión.',
+				'category'       => 'Guía técnica',
+				'date'           => '2026-06-29',
+				'formatted_date' => '29 de junio de 2026',
+				'read_time'      => '5 min de lectura',
+				'author'         => 'Victoria Pedroza',
+				'author_role'    => 'Product Manager, Emifree GmbH',
+				'hero_image'     => 'Workers_operating_CNC_machines.jpeg',
+			),
+			'precision-in-every-breath' => array(
+				'id'             => '2',
+				'slug'           => 'precision-in-every-breath',
+				'title'          => 'Precisión en cada respiración: una guía técnica sobre la filtración industrial de niebla de aceite',
+				'excerpt'        => 'Una comparación técnica de las tecnologías de filtración de niebla de aceite mecánica y electrostática, y cómo la aspiración en la fuente protege a su personal, sus máquinas y sus resultados.',
+				'category'       => 'Guía técnica',
+				'date'           => '2026-06-29',
+				'formatted_date' => '29 de junio de 2026',
+				'read_time'      => '7 min de lectura',
+				'author'         => 'Victoria Pedroza',
+				'author_role'    => 'Product Manager, Emifree GmbH',
+				'hero_image'     => 'CNC_2.jpg',
+			),
+
+			// PM10 vs. PM2,5 — Spanish twin of the EN/DE entries. Same
+			// slug, so /es/blog/{slug}/ mirrors /blog/{slug}/ and
+			// /de/blog/{slug}/ and the language switcher routes between
+			// them with a prefix swap.
+			// Body: data/posts/pm10-vs-pm2-5-oil-mist-es.php.
+			'pm10-vs-pm2-5-oil-mist' => array(
+				'id'             => '6',
+				'slug'           => 'pm10-vs-pm2-5-oil-mist',
+				'title'          => 'PM10 frente a PM2,5 en el mecanizado industrial de metal: por qué el tamaño de partícula decide el riesgo laboral y la estrategia de filtración',
+				'excerpt'        => 'PM10 y PM2,5 no son intercambiables: cómo el mecanizado genera cada fracción, qué efecto tienen en los pulmones, qué valores límite se aplican y cómo los separa la filtración.',
+				'category'       => 'Guía técnica',
+				'date'           => '2026-11-17',
+				'formatted_date' => '17 de noviembre de 2026',
+				'read_time'      => '6 min de lectura',
+				'author'         => 'Victoria Pedroza',
+				'author_role'    => 'Product Manager, Emifree GmbH',
+				'hero_image'     => 'PM10_vs_PM2_5_metalworking.jpg',
+				// Short title for the <title> tag + og:title, mirrors
+				// the English entry. Falls back to `title` when absent.
+				'seo_title'      => 'PM10 frente a PM2,5 en el mecanizado de metal: filtración de niebla de aceite',
+			),
+
+			// El clúster de pérdida de presión — Spanish twin of the EN
+			// entries. On the EN/DE trees these three articles live in
+			// the blog_post CPT; the Spanish twin uses the legacy array
+			// with the translated body in data/posts/{slug}-es.php, so
+			// the Spanish blog lists the same six articles as the other
+			// two trees.
+			'what-is-air-pressure-loss' => array(
+				'id'             => '7',
+				'slug'           => 'what-is-air-pressure-loss',
+				'title'          => '¿Qué es la pérdida de presión? Una guía práctica para climatización y ventilación industrial',
+				'excerpt'        => 'Una guía técnica sobre la pérdida de presión en sistemas de climatización y ventilación industrial: sus causas, su medición y cómo la filtración autolimpiante mantiene la pérdida de presión siempre baja.',
+				'category'       => 'Guía técnica',
+				'date'           => '2026-08-25',
+				'formatted_date' => '25 de agosto de 2026',
+				'read_time'      => '7 min de lectura',
+				'author'         => 'Victoria Pedroza',
+				'author_role'    => 'Product Manager, Emifree GmbH',
+				'hero_image'     => 'Air_pressure_loss_guide_.jpeg',
+				'seo_title'      => 'Pérdida de presión: guía para climatización y ventilación industrial',
+			),
+			'how-to-calculate-air-pressure-loss' => array(
+				'id'             => '8',
+				'slug'           => 'how-to-calculate-air-pressure-loss',
+				'title'          => 'Cómo calcular la pérdida de presión en un conducto: ejemplo resuelto y guía',
+				'excerpt'        => 'La pérdida de presión, también llamada caída de presión, es la reducción de la presión estática que se produce cuando el aire circula por conductos, codos, filtros y otras restricciones, y el motivo por el que los ingenieros usan una calculadora para estimarla rápidamente. Este recorrido muestra la fórmula de Darcy-Weisbach, el modelo de factores K para las piezas y cómo leer el resultado de la calculadora.',
+				'category'       => 'Tutorial de cálculo',
+				'date'           => '2026-08-25',
+				'formatted_date' => '25 de agosto de 2026',
+				'read_time'      => '6 min de lectura',
+				'author'         => 'Victoria Pedroza',
+				'author_role'    => 'Product Manager, Emifree GmbH',
+				'hero_image'     => 'Calculating_air_pressure_loss_duct_.jpeg',
+				'seo_title'      => 'Cómo calcular la pérdida de presión en un conducto',
+			),
+			'air-pressure-loss-vs-pressure-drop' => array(
+				'id'             => '9',
+				'slug'           => 'air-pressure-loss-vs-pressure-drop',
+				'title'          => 'Pérdida de presión frente a caída de presión: ¿son lo mismo?',
+				'excerpt'        => '«Pérdida de presión» y «caída de presión» designan la misma magnitud física, la reducción de la presión estática, en Pa. Este artículo aclara la terminología para que pueda leer con confianza cualquier catálogo de proveedor, manual de ASHRAE o directiva VDI.',
+				'category'       => 'Referencia técnica',
+				'date'           => '2026-08-25',
+				'formatted_date' => '25 de agosto de 2026',
+				'read_time'      => '5 min de lectura',
+				'author'         => 'Victoria Pedroza',
+				'author_role'    => 'Product Manager, Emifree GmbH',
+				'hero_image'     => 'Air_pressure_loss_versus_drop_202608251416.jpeg',
+				'seo_title'      => 'Pérdida de presión y caída de presión: ¿son lo mismo?',
+			),
+		);
 	}
 endif;
 

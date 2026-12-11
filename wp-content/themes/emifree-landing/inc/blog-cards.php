@@ -61,7 +61,12 @@ function emifree_blog_card_hero_src( $emifree_post ) {
  * @return string Absolute URL, trailing slash.
  */
 function emifree_blog_card_permalink( $slug, $lang = 'en' ) {
-	$emifree_prefix = ( 'de' === $lang ) ? '/de/blog/' : '/blog/';
+	$emifree_prefix = '/blog/';
+	if ( 'de' === $lang ) {
+		$emifree_prefix = '/de/blog/';
+	} elseif ( 'es' === $lang ) {
+		$emifree_prefix = '/es/blog/';
+	}
 	return home_url( $emifree_prefix . $slug . '/' );
 }
 

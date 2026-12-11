@@ -53,39 +53,60 @@ function emifree_get_product_virtual_routes() {
 			'pattern'   => '^en/products/mechanical/?$',
 			'slug'      => 'mechanical',
 			'language'  => 'en',
-			'templates' => array( 'page-products-mechanical.php', 'page-products-mechanical-de.php' ),
+			'templates' => array( 'page-products-mechanical.php', 'page-products-mechanical-de.php', 'page-products-mechanical-es.php' ),
 		),
 		array(
 			'pattern'   => '^de/produkte/mechanische-filtration/?$',
 			'slug'      => 'mechanische-filtration',
 			'language'  => 'de',
-			'templates' => array( 'page-products-mechanical.php', 'page-products-mechanical-de.php' ),
+			'templates' => array( 'page-products-mechanical.php', 'page-products-mechanical-de.php', 'page-products-mechanical-es.php' ),
+		),
+		// Spanish (es) — added 2026-12-11 with the Spanish tree. The
+		// slug is the Spanish URL segment, it is only a match key for
+		// the dispatcher below.
+		array(
+			'pattern'   => '^es/productos/filtracion-mecanica/?$',
+			'slug'      => 'filtracion-mecanica',
+			'language'  => 'es',
+			'templates' => array( 'page-products-mechanical.php', 'page-products-mechanical-de.php', 'page-products-mechanical-es.php' ),
 		),
 		// Electrostatic — EARIA 1000 m³/h line.
 		array(
 			'pattern'   => '^en/products/electrostatic/?$',
 			'slug'      => 'electrostatic',
 			'language'  => 'en',
-			'templates' => array( 'page-products-electrostatic.php', 'page-products-electrostatic-de.php' ),
+			'templates' => array( 'page-products-electrostatic.php', 'page-products-electrostatic-de.php', 'page-products-electrostatic-es.php' ),
 		),
 		array(
 			'pattern'   => '^de/produkte/elektrostatische-filtration/?$',
 			'slug'      => 'elektrostatische-filtration',
 			'language'  => 'de',
-			'templates' => array( 'page-products-electrostatic.php', 'page-products-electrostatic-de.php' ),
+			'templates' => array( 'page-products-electrostatic.php', 'page-products-electrostatic-de.php', 'page-products-electrostatic-es.php' ),
+		),
+		array(
+			'pattern'   => '^es/productos/filtracion-electrostatica/?$',
+			'slug'      => 'filtracion-electrostatica',
+			'language'  => 'es',
+			'templates' => array( 'page-products-electrostatic.php', 'page-products-electrostatic-de.php', 'page-products-electrostatic-es.php' ),
 		),
 		// Dust — wood / metal / mineral / food-grade dust collection.
 		array(
 			'pattern'   => '^en/products/dust/?$',
 			'slug'      => 'dust',
 			'language'  => 'en',
-			'templates' => array( 'page-products-dust.php', 'page-products-dust-de.php' ),
+			'templates' => array( 'page-products-dust.php', 'page-products-dust-de.php', 'page-products-dust-es.php' ),
 		),
 		array(
 			'pattern'   => '^de/produkte/entstaubung/?$',
 			'slug'      => 'entstaubung',
 			'language'  => 'de',
-			'templates' => array( 'page-products-dust.php', 'page-products-dust-de.php' ),
+			'templates' => array( 'page-products-dust.php', 'page-products-dust-de.php', 'page-products-dust-es.php' ),
+		),
+		array(
+			'pattern'   => '^es/productos/filtracion-polvos/?$',
+			'slug'      => 'filtracion-polvos',
+			'language'  => 'es',
+			'templates' => array( 'page-products-dust.php', 'page-products-dust-de.php', 'page-products-dust-es.php' ),
 		),
 	);
 }
@@ -160,12 +181,17 @@ function emifree_route_product_template() {
 	}
 
 	$emifree_slug = (string) get_query_var( 'emifree_product_slug' );
-	$emifree_is_de = ( 'de' === get_query_var( 'emifree_product_lang' ) );
+	$emifree_lang = (string) get_query_var( 'emifree_product_lang' );
+	if ( ! in_array( $emifree_lang, array( 'en', 'de', 'es' ), true ) ) {
+		$emifree_lang = 'en';
+	}
+	// The templates list of a route is [ en, de, es ].
+	$emifree_lang_index = array( 'en' => 0, 'de' => 1, 'es' => 2 );
 
 	$emifree_template_name = null;
 	foreach ( emifree_get_product_virtual_routes() as $emifree_entry ) {
-		if ( $emifree_entry['slug'] === $emifree_slug && $emifree_entry['language'] === ( $emifree_is_de ? 'de' : 'en' ) ) {
-			$emifree_template_name = $emifree_is_de ? $emifree_entry['templates'][1] : $emifree_entry['templates'][0];
+		if ( $emifree_entry['slug'] === $emifree_slug && $emifree_entry['language'] === $emifree_lang ) {
+			$emifree_template_name = $emifree_entry['templates'][ $emifree_lang_index[ $emifree_lang ] ];
 			break;
 		}
 	}

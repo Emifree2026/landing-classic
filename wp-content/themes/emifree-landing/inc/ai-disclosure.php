@@ -171,7 +171,13 @@ if ( ! function_exists( 'emifree_ai_disclosure_label' ) ) :
 	 */
 	function emifree_ai_disclosure_label() {
 		$emifree_lang = function_exists( 'emifree_get_lang' ) ? emifree_get_lang() : 'en';
-		return ( 'de' === $emifree_lang ) ? 'KI-generiert' : 'AI-generated';
+		if ( 'de' === $emifree_lang ) {
+			return 'KI-generiert';
+		}
+		if ( 'es' === $emifree_lang ) {
+			return 'Generado con IA';
+		}
+		return 'AI-generated';
 	}
 endif;
 

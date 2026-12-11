@@ -94,7 +94,18 @@ function emifree_seo_page( $title, $description, $url, $schemas = array(), $href
 			foreach ( (array) $hreflang as $emifree_lang_code => $emifree_lang_url ) {
 				echo '<link rel="alternate" hreflang="' . esc_attr( $emifree_lang_code ) . '" href="' . esc_attr( $emifree_lang_url ) . '">' . "\n";
 			}
-			if ( ! empty( $hreflang ) ) {
+			// x-default: only when the caller did not pick one itself.
+			//
+			// The page templates pass an explicit x-default (the English
+			// URL — the site's default language). Emitting a SECOND
+			// x-default pointing at the page's own canonical produced two
+			// conflicting x-default values on every page that has a
+			// language map (e.g. /de/produkte/…/ carried x-default →
+			// /en/products/… AND x-default → /de/produkte/…). Google
+			// discards a conflicting hreflang set, so the whole cluster
+			// was being ignored. Now the caller's x-default wins and the
+			// fallback below only applies when there is none.
+			if ( ! empty( $hreflang ) && ! isset( $hreflang['x-default'] ) ) {
 				echo '<link rel="alternate" hreflang="x-default" href="' . esc_attr( $url ) . '">' . "\n";
 			}
 
@@ -124,10 +135,10 @@ function emifree_seo_page( $title, $description, $url, $schemas = array(), $href
  *         [ '@type' => 'WebPage', ... ]
  *     );
  */
-function emifree_seo_page_with_schema( $title, $description, $url, $schema_id, $schema_data ) {
+function emifree_seo_page_with_schema( $title, $description, $url, $schema_id, $schema_data, $hreflang = array() ) {
 	emifree_seo_page( $title, $description, $url, array(
 		array( 'id' => $schema_id, 'data' => $schema_data ),
-	) );
+	), $hreflang );
 }
 
 /**

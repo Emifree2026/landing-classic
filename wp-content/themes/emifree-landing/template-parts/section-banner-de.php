@@ -1,6 +1,6 @@
 <?php
 /**
- * Promo banner, German — "Dieselbe selbstreinigende Technologie, jetzt in Schwarz".
+ * Promo banner, German — "Dieselbe selbstreinigende Technologie, jetzt in schwarz".
  *
  * Sits directly ABOVE the hero section on the German homepage (composed by
  * front-page-de.php). German twin of template-parts/section-banner.php:
@@ -20,7 +20,7 @@ $emifree_banner_url   = home_url( '/de/produkte/mechanische-filtration/' );
 		<?php /* ----- Copy ----- */ ?>
 		<div class="relative z-10 mx-auto w-full max-w-[760px] px-6 pb-8 pt-6 lg:absolute lg:left-[8.75%] lg:top-0 lg:mx-0 lg:flex lg:h-full lg:w-[47.5%] lg:max-w-none lg:flex-col lg:justify-center lg:items-start lg:gap-5 lg:px-0 lg:pb-0 lg:pt-0">
 			<h1 class="m-0 max-w-[700px] text-[28px] font-extrabold leading-[1.04] tracking-[-0.02em] text-[#1A2433] lg:text-[clamp(30px,3.875vw,62px)]">
-				Dieselbe selbstreinigende Technologie, jetzt in <span class="text-blue-700">Schwarz</span>
+				Dieselbe selbstreinigende Technologie, jetzt in <span class="text-blue-700">schwarz</span>
 			</h1>
 			<p class="m-0 mt-5 max-w-[540px] text-[16px] leading-[1.4] text-[#3E4A5C] lg:mt-0 lg:text-[clamp(15px,1.375vw,22px)]">
 				Verbessern Sie Ihre CNC-Luftfiltration mit unserem selbstreinigenden ECO AIR CLEANER

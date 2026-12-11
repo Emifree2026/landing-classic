@@ -114,14 +114,14 @@ if ( ! function_exists( 'emifree_register_blog_cpt_meta' ) ) :
 			$emifree_text_meta_args( 'sanitize_text_field' )
 		);
 
-		// Language, restricted to en / de by the sanitize callback.
+		// Language, restricted to en / de / es by the sanitize callback.
 		register_meta(
 			'post',
 			'emifree_language',
 			$emifree_text_meta_args(
 				function ( $value ) {
 					$value = strtolower( (string) $value );
-					return in_array( $value, array( 'en', 'de' ), true ) ? $value : '';
+					return in_array( $value, array( 'en', 'de', 'es' ), true ) ? $value : '';
 				}
 			)
 		);
@@ -213,6 +213,7 @@ if ( ! function_exists( 'emifree_blog_meta_box_cb' ) ) :
 				<option value=""  <?php selected( $emifree_language, '' );  ?>><?php esc_html_e( ', unset —', 'emifree-theme' ); ?></option>
 				<option value="en" <?php selected( $emifree_language, 'en' ); ?>><?php esc_html_e( 'English', 'emifree-theme' ); ?></option>
 				<option value="de" <?php selected( $emifree_language, 'de' ); ?>><?php esc_html_e( 'German', 'emifree-theme' ); ?></option>
+				<option value="es" <?php selected( $emifree_language, 'es' ); ?>><?php esc_html_e( 'Spanish', 'emifree-theme' ); ?></option>
 			</select>
 		</p>
 		<p>

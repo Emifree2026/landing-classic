@@ -34,17 +34,24 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 // --- Language -----------------------------------------------------------------
-// 'en' or 'de'. The two section templates set the language explicitly (the
-// classic EN homepage has to stay English even for a visitor who carries an
-// emifree_lang=de cookie); the Elementor shortcode leaves it to the theme's
-// own helper, emifree_get_lang() (path first, cookie second).
-if ( ! isset( $emifree_contact_form_lang ) || ! in_array( $emifree_contact_form_lang, array( 'en', 'de' ), true ) ) {
-	$emifree_contact_form_lang = ( function_exists( 'emifree_get_lang' ) && 'de' === emifree_get_lang() ) ? 'de' : 'en';
+// 'en', 'de' or 'es'. The three section templates set the language
+// explicitly (the classic EN homepage has to stay English even for a
+// visitor who carries an emifree_lang=de cookie); the Elementor
+// shortcode leaves it to the theme's own helper, emifree_get_lang()
+// (path first, cookie second).
+if ( ! isset( $emifree_contact_form_lang ) || ! in_array( $emifree_contact_form_lang, array( 'en', 'de', 'es' ), true ) ) {
+	$emifree_contact_form_lang = 'en';
+	if ( function_exists( 'emifree_get_lang' ) ) {
+		$emifree_detected = emifree_get_lang();
+		if ( 'de' === $emifree_detected || 'es' === $emifree_detected ) {
+			$emifree_contact_form_lang = $emifree_detected;
+		}
+	}
 }
 
 // --- Visible strings ----------------------------------------------------------
-// Mirrors the wording of the previous section-contact.php (EN) and
-// section-contact-de.php (DE) one-for-one.
+// Mirrors the wording of the previous section-contact.php (EN),
+// section-contact-de.php (DE) and section-contact-es.php (ES) one-for-one.
 $emifree_contact_form_strings = array(
 	'en' => array(
 		'name_label'         => 'Name',
@@ -67,6 +74,17 @@ $emifree_contact_form_strings = array(
 		'message_label'      => 'Nachricht',
 		'message_placeholder' => 'Erzählen Sie uns von Ihrem Projekt...',
 		'submit_label'       => 'Nachricht senden',
+	),
+	'es' => array(
+		'name_label'         => 'Nombre',
+		'name_placeholder'   => 'Su nombre',
+		'email_label'        => 'E-mail',
+		'email_placeholder'  => 'Su e-mail',
+		'company_label'      => 'Nombre de la empresa',
+		'company_placeholder' => 'Nombre de la empresa',
+		'message_label'      => 'Mensaje',
+		'message_placeholder' => 'Cuéntenos su proyecto...',
+		'submit_label'       => 'Enviar mensaje',
 	),
 );
 $emifree_contact_form_strings = $emifree_contact_form_strings[ $emifree_contact_form_lang ];

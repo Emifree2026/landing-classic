@@ -39,7 +39,7 @@ get_header();
 		<?php get_template_part( 'template-parts/section', 'hero-de' ); ?>
 	<?php endif; ?>
 
-	<?php /* Promo banner, below the hero (ECO AIR CLEANER in Schwarz). */ ?>
+	<?php /* Promo banner, below the hero (ECO AIR CLEANER in schwarz). */ ?>
 	<?php if ( locate_template( 'template-parts/section-banner-de.php' ) ) : ?>
 		<?php get_template_part( 'template-parts/section', 'banner-de' ); ?>
 	<?php endif; ?>

@@ -201,6 +201,30 @@ function emifree_collect_sitemap_static_urls() {
 			'changefreq' => 'daily',
 			'priority'   => '1.0',
 		),
+		array(
+			'loc'        => home_url( '/es/' ),
+			'lastmod'    => $emifree_now,
+			'changefreq' => 'daily',
+			'priority'   => '1.0',
+		),
+		array(
+			'loc'        => home_url( '/es/conocimiento/' ),
+			'lastmod'    => $emifree_now,
+			'changefreq' => 'weekly',
+			'priority'   => '0.9',
+		),
+		array(
+			'loc'        => home_url( '/es/conocimiento/calculadora-perdida-presion/' ),
+			'lastmod'    => $emifree_now,
+			'changefreq' => 'weekly',
+			'priority'   => '1.0',
+		),
+		array(
+			'loc'        => home_url( '/es/conocimiento/calculadora-conductos/' ),
+			'lastmod'    => $emifree_now,
+			'changefreq' => 'monthly',
+			'priority'   => '0.9',
+		),
 		// --- Knowledge hub + tools ---
 		// Added 2026-08-25 with the air-pressure-loss URL change. The
 		// hub and tool pages are the highest-priority non-homepage
@@ -279,6 +303,24 @@ function emifree_collect_sitemap_static_urls() {
 			'priority'   => '0.5',
 		),
 		array(
+			'loc'        => home_url( '/es/aviso-legal/' ),
+			'lastmod'    => $emifree_now,
+			'changefreq' => 'monthly',
+			'priority'   => '0.5',
+		),
+		array(
+			'loc'        => home_url( '/es/privacidad/' ),
+			'lastmod'    => $emifree_now,
+			'changefreq' => 'monthly',
+			'priority'   => '0.5',
+		),
+		array(
+			'loc'        => home_url( '/es/terminos/' ),
+			'lastmod'    => $emifree_now,
+			'changefreq' => 'monthly',
+			'priority'   => '0.5',
+		),
+		array(
 			'loc'        => home_url( '/blog/' ),
 			'lastmod'    => $emifree_now,
 			'changefreq' => 'daily',
@@ -286,6 +328,12 @@ function emifree_collect_sitemap_static_urls() {
 		),
 		array(
 			'loc'        => home_url( '/de/blog/' ),
+			'lastmod'    => $emifree_now,
+			'changefreq' => 'daily',
+			'priority'   => '0.9',
+		),
+		array(
+			'loc'        => home_url( '/es/blog/' ),
 			'lastmod'    => $emifree_now,
 			'changefreq' => 'daily',
 			'priority'   => '0.9',
@@ -315,18 +363,22 @@ function emifree_collect_sitemap_knowledge_subsection_urls() {
 		'insights'  => array(
 			'en' => home_url( '/en/knowledge/insights/' ),
 			'de' => home_url( '/de/wissen/insights/' ),
+			'es' => home_url( '/es/conocimiento/perspectivas/' ),
 		),
 		'about'     => array(
 			'en' => home_url( '/en/knowledge/about/' ),
 			'de' => home_url( '/de/wissen/ueber-uns/' ),
+			'es' => home_url( '/es/conocimiento/sobre-nosotros/' ),
 		),
 		'downloads' => array(
 			'en' => home_url( '/en/knowledge/downloads/' ),
 			'de' => home_url( '/de/wissen/downloads/' ),
+			'es' => home_url( '/es/conocimiento/descargas/' ),
 		),
 		'tools'     => array(
 			'en' => home_url( '/en/knowledge/tools/' ),
 			'de' => home_url( '/de/wissen/tools/' ),
+			'es' => home_url( '/es/conocimiento/calculadoras/' ),
 		),
 		// HEPA guide, added 2026-11-18. The route lives in
 		// functions.php's knowledge rewrite rules and the page is linked
@@ -336,6 +388,7 @@ function emifree_collect_sitemap_knowledge_subsection_urls() {
 		'hepa'      => array(
 			'en' => home_url( '/en/knowledge/hepa-filters-cnc-industrial-workshops/' ),
 			'de' => home_url( '/de/wissen/hepa-filter-cnc-industrielle-werkstaetten/' ),
+			'es' => home_url( '/es/conocimiento/filtros-hepa-cnc-talleres-industriales/' ),
 		),
 	);
 
@@ -344,6 +397,7 @@ function emifree_collect_sitemap_knowledge_subsection_urls() {
 		$emifree_hreflang = array(
 			'en' => $emifree_pair['en'],
 			'de' => $emifree_pair['de'],
+			'es' => $emifree_pair['es'],
 		);
 		$emifree_urls[]   = array(
 			'loc'        => $emifree_pair['en'],
@@ -354,6 +408,13 @@ function emifree_collect_sitemap_knowledge_subsection_urls() {
 		);
 		$emifree_urls[] = array(
 			'loc'        => $emifree_pair['de'],
+			'lastmod'    => $emifree_now,
+			'changefreq' => 'weekly',
+			'priority'   => '0.7',
+			'hreflang'   => $emifree_hreflang,
+		);
+		$emifree_urls[] = array(
+			'loc'        => $emifree_pair['es'],
 			'lastmod'    => $emifree_now,
 			'changefreq' => 'weekly',
 			'priority'   => '0.7',
@@ -409,10 +470,12 @@ function emifree_collect_sitemap_product_urls() {
 
 		$emifree_key = implode( '|', (array) ( isset( $emifree_route['templates'] ) ? $emifree_route['templates'] : array() ) );
 		if ( ! isset( $emifree_lines[ $emifree_key ] ) ) {
-			$emifree_lines[ $emifree_key ] = array( 'en' => '', 'de' => '' );
+			$emifree_lines[ $emifree_key ] = array( 'en' => '', 'de' => '', 'es' => '' );
 		}
 
-		$emifree_lang                                  = ( 'de' === $emifree_route['language'] ) ? 'de' : 'en';
+		$emifree_lang = in_array( $emifree_route['language'], array( 'en', 'de', 'es' ), true )
+			? $emifree_route['language']
+			: 'en';
 		$emifree_lines[ $emifree_key ][ $emifree_lang ] = home_url( '/' . $emifree_path . '/' );
 	}
 
@@ -420,16 +483,17 @@ function emifree_collect_sitemap_product_urls() {
 	foreach ( $emifree_lines as $emifree_line ) {
 		// A half-paired line (one language missing) would emit a
 		// self-referencing hreflang alternate, so skip it.
-		if ( '' === $emifree_line['en'] || '' === $emifree_line['de'] ) {
+		if ( '' === $emifree_line['en'] || '' === $emifree_line['de'] || '' === $emifree_line['es'] ) {
 			continue;
 		}
 
 		$emifree_hreflang = array(
 			'en' => $emifree_line['en'],
 			'de' => $emifree_line['de'],
+			'es' => $emifree_line['es'],
 		);
 
-		foreach ( array( 'en', 'de' ) as $emifree_lang ) {
+		foreach ( array( 'en', 'de', 'es' ) as $emifree_lang ) {
 			$emifree_urls[] = array(
 				'loc'        => $emifree_line[ $emifree_lang ],
 				'lastmod'    => $emifree_now,
@@ -499,6 +563,7 @@ function emifree_collect_sitemap_blog_post_urls() {
 
 		$emifree_en_url = home_url( '/blog/' . $emifree_slug . '/' );
 		$emifree_de_url = home_url( '/de/blog/' . $emifree_slug . '/' );
+		$emifree_es_url = home_url( '/es/blog/' . $emifree_slug . '/' );
 
 		// Only advertise the German URL when the German article
 		// actually exists. The two language versions of a post are
@@ -518,6 +583,15 @@ function emifree_collect_sitemap_blog_post_urls() {
 			$emifree_hreflang['de'] = $emifree_de_url;
 		}
 
+		// The Spanish article exists only when its translated body file
+		// is on disk (data/posts/{slug}-es.php) — same rule as the
+		// German sibling, so the sitemap never advertises a URL that
+		// 404s.
+		$emifree_es_exists = emifree_sitemap_es_sibling_exists( $emifree_slug );
+		if ( $emifree_es_exists ) {
+			$emifree_hreflang['es'] = $emifree_es_url;
+		}
+
 		$emifree_urls[] = array(
 			'loc'        => $emifree_en_url,
 			'lastmod'    => $emifree_lastmod,
@@ -535,9 +609,46 @@ function emifree_collect_sitemap_blog_post_urls() {
 				'hreflang'   => $emifree_hreflang,
 			);
 		}
+
+		if ( $emifree_es_exists ) {
+			$emifree_urls[] = array(
+				'loc'        => $emifree_es_url,
+				'lastmod'    => $emifree_lastmod,
+				'changefreq' => 'weekly',
+				'priority'   => '0.8',
+				'hreflang'   => $emifree_hreflang,
+			);
+		}
 	}
 
 	return $emifree_urls;
+}
+
+/**
+ * True when the Spanish sibling of a blog post exists and will render.
+ *
+ * The Spanish articles live in data/posts/{slug}-es.php (the translated
+ * body) and are described by emifree_blog_posts_es(). A blog_post CPT
+ * entry with emifree_language = 'es' would also count, but no Spanish
+ * CPT rows exist yet.
+ *
+ * @param string $slug Post slug (shared across languages).
+ * @return bool
+ */
+function emifree_sitemap_es_sibling_exists( $slug ) {
+	$emifree_body = get_template_directory() . '/data/posts/' . $slug . '-es.php';
+	if ( file_exists( $emifree_body ) ) {
+		return true;
+	}
+
+	if ( function_exists( 'emifree_blog_posts_es' ) ) {
+		$emifree_es_posts = emifree_blog_posts_es();
+		if ( isset( $emifree_es_posts[ $slug ] ) ) {
+			return true;
+		}
+	}
+
+	return false;
 }
 
 /**

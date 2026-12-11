@@ -62,7 +62,10 @@ function emifree_require_hero_data() {
  */
 function emifree_template_lang() {
 	if ( isset( $GLOBALS['emifree_template_lang'] ) ) {
-		return ( 'de' === $GLOBALS['emifree_template_lang'] ) ? 'de' : 'en';
+		// en / de / es — the three template trees.
+		return in_array( $GLOBALS['emifree_template_lang'], array( 'en', 'de', 'es' ), true )
+			? $GLOBALS['emifree_template_lang']
+			: 'en';
 	}
 	// Before template_include has run (e.g. code called earlier in the
 	// request), fall back to the URL/cookie resolution.
@@ -77,7 +80,15 @@ function emifree_template_lang() {
  */
 function emifree_record_template_lang( $template ) {
 	$emifree_base = basename( (string) $template );
-	$GLOBALS['emifree_template_lang'] = ( '-de.php' === substr( $emifree_base, -7 ) ) ? 'de' : 'en';
+	// The template suffix carries the language: page-blog-de.php is
+	// German, page-blog-es.php is Spanish, everything else is English.
+	if ( '-de.php' === substr( $emifree_base, -7 ) ) {
+		$GLOBALS['emifree_template_lang'] = 'de';
+	} elseif ( '-es.php' === substr( $emifree_base, -7 ) ) {
+		$GLOBALS['emifree_template_lang'] = 'es';
+	} else {
+		$GLOBALS['emifree_template_lang'] = 'en';
+	}
 	return $template;
 }
 add_filter( 'template_include', 'emifree_record_template_lang', 999 );

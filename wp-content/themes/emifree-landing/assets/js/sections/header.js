@@ -323,12 +323,167 @@
 		// /de/luftdruckverlust-rechner/ (DE). Remap either direction
 		// explicitly so toggling the switcher on the tool lands on the
 		// correct localized URL.
-		function emifreeComputeLangTarget( code ) {
+			// Canonical page table for the language switcher.
+			//
+			// The three language trees do not share URL slugs: the German
+			// knowledge hub is /de/wissen/, the Spanish one is
+			// /es/conocimiento/, and the sub-pages carry their own slugs
+			// per language (/de/wissen/ueber-uns/ vs
+			// /es/conocimiento/sobre-nosotros/). A prefix swap therefore
+			// cannot resolve them — this table maps one page to the path
+			// it has in each language, and the switcher looks the current
+			// page up in it.
+			const emifreeLangPaths = {
+				'home': {
+					'en': '/en/',
+					'de': '/de/',
+					'es': '/es/',
+				},
+				'knowledge': {
+					'en': '/en/knowledge/',
+					'de': '/de/wissen/',
+					'es': '/es/conocimiento/',
+				},
+				'blog': {
+					'en': '/blog/',
+					'de': '/de/blog/',
+					'es': '/es/blog/',
+				},
+				'knowledge:insights': {
+					'en': '/en/knowledge/insights/',
+					'de': '/de/wissen/insights/',
+					'es': '/es/conocimiento/perspectivas/',
+				},
+				'knowledge:about': {
+					'en': '/en/knowledge/about/',
+					'de': '/de/wissen/ueber-uns/',
+					'es': '/es/conocimiento/sobre-nosotros/',
+				},
+				'knowledge:downloads': {
+					'en': '/en/knowledge/downloads/',
+					'de': '/de/wissen/downloads/',
+					'es': '/es/conocimiento/descargas/',
+				},
+				'knowledge:tools': {
+					'en': '/en/knowledge/tools/',
+					'de': '/de/wissen/tools/',
+					'es': '/es/conocimiento/calculadoras/',
+				},
+				'knowledge:hepa': {
+					'en': '/en/knowledge/hepa-filters-cnc-industrial-workshops/',
+					'de': '/de/wissen/hepa-filter-cnc-industrielle-werkstaetten/',
+					'es': '/es/conocimiento/filtros-hepa-cnc-talleres-industriales/',
+				},
+				'knowledge:ductulator': {
+					'en': '/en/knowledge/ductulator/',
+					'de': '/de/wissen/ductulator/',
+					'es': '/es/conocimiento/calculadora-conductos/',
+				},
+				'pressure-loss': {
+					'en': '/air-pressure-loss-calculator/',
+					'de': '/de/luftdruckverlust-rechner/',
+					'es': '/es/conocimiento/calculadora-perdida-presion/',
+				},
+				'products:mechanical': {
+					'en': '/en/products/mechanical/',
+					'de': '/de/produkte/mechanische-filtration/',
+					'es': '/es/productos/filtracion-mecanica/',
+				},
+				'products:electrostatic': {
+					'en': '/en/products/electrostatic/',
+					'de': '/de/produkte/elektrostatische-filtration/',
+					'es': '/es/productos/filtracion-electrostatica/',
+				},
+				'products:dust': {
+					'en': '/en/products/dust/',
+					'de': '/de/produkte/entstaubung/',
+					'es': '/es/productos/filtracion-polvos/',
+				},
+				'legal:imprint': {
+					'en': '/impressum/',
+					'de': '/de/impressum/',
+					'es': '/es/aviso-legal/',
+				},
+				'legal:privacy': {
+					'en': '/privacy/',
+					'de': '/de/datenschutz/',
+					'es': '/es/privacidad/',
+				},
+				'legal:terms': {
+					'en': '/terms/',
+					'de': '/de/agb/',
+					'es': '/es/terminos/',
+				},
+			};
+
+			// Resolve the current path to a canonical key, or null when the
+			// page has no counterpart in the other languages.
+			function emifreeCanonicalKeyFor( site ) {
+				const emifreeNorm = ( site || '/' ).replace( /\/+$/, '' ) || '/';
+				if ( '/' === emifreeNorm ) {
+					return 'home';
+				}
+				for ( const emifreeKey in emifreeLangPaths ) {
+					if ( ! Object.prototype.hasOwnProperty.call( emifreeLangPaths, emifreeKey ) ) {
+						continue;
+					}
+					for ( const emifreeCode in emifreeLangPaths[ emifreeKey ] ) {
+						if ( emifreeLangPaths[ emifreeKey ][ emifreeCode ].replace( /\/+$/, '' ) === emifreeNorm ) {
+							return emifreeKey;
+						}
+					}
+				}
+				// Blog articles: /blog/{slug}/, /de/blog/{slug}/,
+				// /es/blog/{slug}/ — the slug is shared across languages.
+				const emifreeBlogMatch = emifreeNorm.match( /^\/(?:de\/|es\/)?blog\/([^/]+)$/ );
+				if ( emifreeBlogMatch ) {
+					return 'blog:' + emifreeBlogMatch[ 1 ];
+				}
+				return null;
+			}
+
+			function emifreeComputeLangTarget( code ) {
 				const emifreeLangLower = String( code ).toLowerCase();
 				const emifreeCurSite   = emifreeStripSubpath( window.location.pathname );
 				const emifreeIsHome    = '/' === emifreeCurSite
 					|| '/en' === emifreeCurSite
 					|| '/en/' === emifreeCurSite;
+
+				// Spanish target. Resolved from the canonical key table
+				// because the Spanish slugs are translations, not a
+				// prefix swap. This block has to run BEFORE the EN/DE
+				// remaps below — those assume the target is EN or DE.
+				if ( 'es' === emifreeLangLower ) {
+					const emifreeEsKey = emifreeCanonicalKeyFor( emifreeCurSite );
+					if ( emifreeEsKey && emifreeLangPaths[ emifreeEsKey ] && emifreeLangPaths[ emifreeEsKey ].es ) {
+						return emifreeApplySubpath( emifreeLangPaths[ emifreeEsKey ].es );
+					}
+					if ( emifreeEsKey && emifreeEsKey.indexOf( 'blog:' ) === 0 ) {
+						// Blog articles keep their slug across languages.
+						return emifreeApplySubpath( emifreeLangPaths['blog'].es + emifreeEsKey.substring( 5 ) + '/' );
+					}
+					if ( emifreeCurSite.startsWith( '/es' ) ) {
+						// Already on the Spanish tree and this page has no
+						// Spanish counterpart — stay where the visitor is.
+						return emifreeApplySubpath( emifreeCurSite );
+					}
+					return emifreeApplySubpath( '/es/' );
+				}
+
+				// Current page is in the Spanish tree: the EN/DE
+				// counterpart comes from the same key table.
+				if ( emifreeCurSite.startsWith( '/es' ) ) {
+					const emifreeFromEsKey = emifreeCanonicalKeyFor( emifreeCurSite );
+					if ( emifreeFromEsKey && emifreeLangPaths[ emifreeFromEsKey ] && emifreeLangPaths[ emifreeFromEsKey ][ emifreeLangLower ] ) {
+						return emifreeApplySubpath( emifreeLangPaths[ emifreeFromEsKey ][ emifreeLangLower ] );
+					}
+					// Blog articles share their slug across languages.
+					if ( emifreeFromEsKey && emifreeFromEsKey.indexOf( 'blog:' ) === 0 ) {
+						const emifreeBlogSlug = emifreeFromEsKey.substring( 5 );
+						return emifreeApplySubpath( emifreeLangPaths['blog'][ emifreeLangLower ] + emifreeBlogSlug + '/' );
+					}
+					return emifreeApplySubpath( '/' + emifreeLangLower + '/' );
+				}
 				// Knowledge-subsection slug remap — must run BEFORE the
 				// generic Knowledge-hub tail-preserving remap below,
 				// because a few sub-page slugs differ across languages:
@@ -546,11 +701,15 @@
 				emifreeTarget.forEach( ( el ) => {
 					const hrefEn = el.dataset.hrefEn;
 					const hrefDe = el.dataset.hrefDe;
+					const hrefEs = el.dataset.hrefEs;
 					if ( ! hrefEn || ! hrefDe ) {
 						return;
 					}
-					if ( String( code ).toLowerCase() === 'de' ) {
+					const emifreeLang = String( code ).toLowerCase();
+					if ( 'de' === emifreeLang ) {
 						el.setAttribute( 'href', hrefDe );
+					} else if ( 'es' === emifreeLang && hrefEs ) {
+						el.setAttribute( 'href', hrefEs );
 					} else {
 						el.setAttribute( 'href', hrefEn );
 					}

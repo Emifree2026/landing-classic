@@ -139,6 +139,7 @@ require_once get_template_directory() . '/inc/nav.php';
 						$emifree_languages = array(
 							array( 'code' => 'EN', 'name' => 'English' ),
 							array( 'code' => 'DE', 'name' => 'Deutsch' ),
+							array( 'code' => 'ES', 'name' => 'Español' ),
 						);
 						$emifree_current_lang = strtolower( emifree_get_lang() );
 						foreach ( $emifree_languages as $emifree_lang ) :
@@ -213,6 +214,7 @@ require_once get_template_directory() . '/inc/nav.php';
 					$emifree_mobile_langs = array(
 						array( 'code' => 'EN', 'label' => 'EN' ),
 						array( 'code' => 'DE', 'label' => 'DE' ),
+						array( 'code' => 'ES', 'label' => 'ES' ),
 					);
 					foreach ( $emifree_mobile_langs as $emifree_ml ) :
 						// Use emifree_get_lang() (URL-based detection)
